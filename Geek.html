@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fichier généré par construire-telephone.ps1 le 21/12/2026 11:15 à partir de « pro geek.html ». Ne le modifie pas : modifie les sources, puis relance le script. -->
+<!-- Fichier généré par construire-telephone.ps1 le 21/12/2026 12:08 à partir de « pro geek.html ». Ne le modifie pas : modifie les sources, puis relance le script. -->
 <html lang="fr" data-amb="aurore">
 <head>
 <meta charset="utf-8">
@@ -18267,6 +18267,1596 @@ Comment prouver qu'une formule n'est PAS un théorème de PR ? :: Trouver une li
 - \(\vdash(P\vee Q)\Rightarrow(P\wedge Q)\)
 - \(\vdash Q\Rightarrow(Q\Rightarrow P)\)
 = C'est le théorème de la contradiction (12.4). Les trois autres ne sont pas des tautologies (par exemple P = V pour la 2e ; P = V, Q = F pour la 3e ; Q = V, P = F pour la 4e), donc pas des théorèmes.
+`
+});
+
+</script>
+<script>/* === intensif/data/module3.js (intégré) === */
+/* =====================================================================
+   GEEK · PROGRAMME INTENSIF · MODULE 3
+   Logique 2 : prédicats, quantificateurs, raisonnement
+   Fichier : intensif/data/module3.js
+   ---------------------------------------------------------------------
+   Source : suit le cours officiel de logique de l'IFRI (planches
+   « Partie 2 ») :
+   - chapitre 13 « Calcul des prédicats » pour les chapitres 1 à 3 ;
+   - chapitre 14 « Méthode de résolution » pour le chapitre 4.
+   Les numéros (définition 13.6, exercice 14.4…) renvoient à ces planches.
+   Dans le PDF, les symboles ∀, ∃, ∧, ∨, ⇒ ont été perdus : quand un
+   exercice du cours est repris, les connecteurs choisis sont signalés.
+   Notations : ∀x . P (le point sépare la variable de la formule).
+   Convention du cours : un quantificateur est prioritaire sur les
+   connecteurs ; on met donc toujours des parenthèses.
+
+   FORMAT : voir l'en-tête de module1.js (même syntaxe).
+   Formules : \( … \) dans la ligne, \[ … \] centrée (une seule ligne).
+   ===================================================================== */
+(window.GEEKI_DATA = window.GEEKI_DATA || []).push({
+id: 'm3',
+texte: String.raw`
+@MODULE
+## intro
+Le calcul des prédicats ouvre les propositions : il parle d'individus, de relations entre eux et de quantités (« tous », « il existe »). On apprend à formaliser une phrase, à évaluer et à nier une formule quantifiée, puis à démontrer automatiquement avec la méthode de résolution de Robinson.
+## fiche
+**1. Le langage**
+- Univers du discours U. Terme : variable, constante ou \(f(t_1,\dots,t_n)\) ; il désigne un individu. Atome : \(p(t_1,\dots,t_n)\) ; il est vrai ou faux.
+- Formules : atomes, connecteurs, \(\forall x\,.\,P\), \(\exists x\,.\,P\). Un atome ne se met jamais dans un terme.
+- « Tous les A sont B » : \(\forall x\,.\,(A(x)\Rightarrow B(x))\). « Certains A sont B » : \(\exists x\,.\,(A(x)\wedge B(x))\). « Aucun A n'est B » : \(\forall x\,.\,(A(x)\Rightarrow\neg B(x))\). « Seuls les A sont B » : \(\forall x\,.\,(B(x)\Rightarrow A(x))\).
+
+**2. Les quantificateurs**
+- \(\forall x\,.\,p(x)\) est fausse dès qu'il existe un contre-exemple ; \(\exists x\,.\,p(x)\) est vraie dès qu'il existe un témoin. Sur \(U=\{a,b\}\) : \(\forall\) revient à \(p(a)\wedge p(b)\), \(\exists\) à \(p(a)\vee p(b)\).
+- Occurrence liée : dans la portée d'un \(\forall x\) ou d'un \(\exists x\) ; libre sinon. Formule sans variable libre = proposition.
+- Convention du cours : le quantificateur est prioritaire sur les connecteurs ; \(\forall x\,.\,P(x)\vee Q(x)\) se lit \((\forall x\,.\,P(x))\vee Q(x)\).
+- \(\forall\forall\) et \(\exists\exists\) s'échangent ; \(\forall\) et \(\exists\) jamais. \(\exists y\,.\,\forall x\,.\,P\models\forall x\,.\,\exists y\,.\,P\), pas l'inverse.
+
+**3. Raisonner**
+- \(\neg\forall x\,.\,p(x)\approx\exists x\,.\,\neg p(x)\) ; \(\neg\exists x\,.\,p(x)\approx\forall x\,.\,\neg p(x)\) ; \(\neg\forall x\,.\,(A\Rightarrow B)\approx\exists x\,.\,(A\wedge\neg B)\).
+- \(\forall\) se distribue sur \(\wedge\), \(\exists\) sur \(\vee\) (propriété 13.1). Jamais \(\forall\) sur \(\vee\), ni \(\exists\) sur \(\wedge\).
+- \(\models P\) : vraie dans tout univers, pour tous les prédicats. Un contre-exemple suffit pour réfuter.
+- \(\varphi(t/x)\) : on remplace les occurrences libres de x par t ; on renomme d'abord les variables liées si une variable de t serait capturée.
+
+**4. La méthode de résolution**
+- CNF : supprimer \(\Rightarrow\) et \(\Leftrightarrow\), pousser les \(\neg\), distribuer \(\vee\) sur \(\wedge\), écrire l'ensemble des clauses. □ : clause vide.
+- \(\mathrm{res}(t\vee A,\ \neg t\vee B)=A\vee B\) (une seule paire opposée). \(\Gamma\vdash C\) ssi \(\Gamma\cup\mathrm{CNF}(\neg C)\) produit □.
+- Prédicats : forme prénexe (renommer, puis remonter les quantificateurs), Skolem (un \(\exists\) placé après \(\forall x_1\dots\forall x_n\) devient \(f(x_1,\dots,x_n)\), sinon une constante), on efface les \(\forall\), on écrit les clauses, puis on résout avec l'unificateur le plus général.
+
+@CH M3C1 | Le langage des prédicats
+## source
+Suit le chapitre 13 du cours officiel de logique (planches « Partie 2 »), sections I, II et III.5 : univers du discours, termes, prédicats, atomes et formules.
+## intro
+En calcul propositionnel, « Pierre est le père de Marc » n'est qu'une lettre A. Le calcul des prédicats ouvre la phrase : il nomme les individus (les termes) et les relations entre eux (les prédicats).
+## lien
+LG4
+
+@N Univers du discours et termes
+## simple
+Le calcul propositionnel ne voit pas l'intérieur des phrases : « Pierre est le père de Marc » et « Jean est le père de Sylvie » deviennent deux lettres A et B sans aucun lien. Le calcul des prédicats sépare les individus (Pierre, Marc) de la relation (« être le père de »). Les individus sont pris dans un ensemble appelé univers du discours, noté U. Pour désigner un individu, on écrit un terme : une variable (x), une constante (Pierre, 0) ou une fonction appliquée à d'autres termes (pere(Marc), x + 1).
+## rigueur
+**Univers du discours (section I.2).** C'est l'ensemble U dans lequel les variables prennent leurs valeurs. La vérité d'une phrase peut dépendre de U. Par exemple, « x possède une racine carrée dans U » est :
+- toujours vraie si \(U=\mathbb R_+\) ;
+- toujours fausse si U est l'ensemble des réels strictement négatifs ;
+- vraie pour certaines valeurs seulement si \(U=\mathbb N\) (0, 1, 4, 9…).
+
+**Définition 13.1 (symbole fonctionnel).** Soit f une fonction de \(U_1\times\dots\times U_n\) dans U. Le symbole f est dit d'arité n, et on note \(f^n\). Une constante est une fonction d'arité 0 : elle ne dépend d'aucun argument.
+
+**Définition 13.2 (terme).** Un terme est défini de manière récursive :
+- une variable est un terme ;
+- une constante est un terme ;
+- si f est d'arité n et si \(t_1,\dots,t_n\) sont des termes, alors \(f(t_1,\dots,t_n)\) est un terme.
+
+**À retenir.** Un terme désigne toujours un individu, c'est-à-dire un élément de U, et jamais une valeur « vrai » ou « faux ». Une fonction donne exactement un résultat pour chaque argument.
+## ex1
+**Reconnaître des termes.** U = \(\mathbb N\), constantes 0 et 1, fonctions \(s^1\) (successeur : \(s(x)=x+1\)), \(\mathrm{plus}^2\) et \(\mathrm{fois}^2\).
+1. x : terme (une variable).
+2. \(s(s(0))\) : terme. On calcule de l'intérieur vers l'extérieur : \(s(0)=1\), puis \(s(1)=2\). Il désigne 2.
+3. \(\mathrm{plus}(x,s(0))\) : terme ; il désigne \(x+1\).
+4. \(\mathrm{fois}(\mathrm{plus}(1,1),x)\) : terme ; il désigne \(2x\).
+5. \(\mathrm{plus}(x)\) : **pas un terme**, car plus est d'arité 2 et ne reçoit qu'un argument.
+6. \(s(0)<x\) : **pas un terme**. C'est un énoncé, vrai ou faux selon x : un atome (notion suivante).
+## ex2
+**Calculer la valeur d'un terme.**
+1. U = \(\mathbb N\), \(f(x,y)=x+2y\) et \(g(x)=x^2\). On calcule toujours de l'intérieur vers l'extérieur.
+- \(f(g(2),3)\) : \(g(2)=4\), puis \(f(4,3)=4+2\times 3=10\).
+- \(g(f(1,1))\) : \(f(1,1)=1+2=3\), puis \(g(3)=9\).
+2. U = les personnes, fonctions \(\mathrm{pere}^1\) et \(\mathrm{mere}^1\), constante Marc.
+- \(\mathrm{pere}(\mathrm{Marc})\) : le père de Marc.
+- \(\mathrm{mere}(\mathrm{pere}(\mathrm{Marc}))\) : la mère du père de Marc, c'est-à-dire sa grand-mère paternelle.
+- \(\mathrm{pere}(\mathrm{mere}(x))\) : le grand-père maternel de x. Ce terme dépend de x : il ne désigne personne de précis tant qu'on ne sait pas qui est x.
+## exo1
+U = \(\mathbb N\), constantes 0, 1 et 2, fonctions \(f^2\) (addition : \(f(x,y)=x+y\)) et \(g^1\) (carré : \(g(x)=x^2\)). Lesquels sont des termes ? Pour les termes, donne leur valeur avec \(x=3\).
+a) \(g(2)\)
+b) \(f(g(x),1)\)
+c) \(g(1,2)\)
+d) \(f(x,y,1)\)
+e) \(g(f(x,1))\)
+## sol1
+a) **Terme**, il vaut \(2^2=4\).
+b) **Terme**. Avec \(x=3\) : \(g(3)=9\), puis \(f(9,1)=10\).
+c) **Pas un terme** : g est d'arité 1, il ne peut pas recevoir deux arguments.
+d) **Pas un terme** : f est d'arité 2, pas 3.
+e) **Terme**. Avec \(x=3\) : \(f(3,1)=4\), puis \(g(4)=16\).
+## exo2
+U = les personnes, fonctions \(\mathrm{pere}^1\) et \(\mathrm{mere}^1\), constantes Ali et Awa. Écris un terme pour :
+a) la mère d'Ali ;
+b) le grand-père paternel d'Awa ;
+c) la grand-mère maternelle de x ;
+d) le père de la mère du père d'Ali.
+e) Peut-on écrire « le frère d'Ali » avec un symbole fonctionnel ? Pourquoi ?
+## sol2
+a) \(\mathrm{mere}(\mathrm{Ali})\).
+b) \(\mathrm{pere}(\mathrm{pere}(\mathrm{Awa}))\).
+c) \(\mathrm{mere}(\mathrm{mere}(x))\).
+d) On lit de droite à gauche : le père d'Ali, puis sa mère, puis le père de celle-ci : \(\mathrm{pere}(\mathrm{mere}(\mathrm{pere}(\mathrm{Ali})))\).
+e) **Non.** Une fonction doit donner exactement un résultat pour chaque argument. Or une personne peut avoir plusieurs frères, ou aucun. « Être frère de » est une relation : on utilise un prédicat \(\mathrm{frere}(x,y)\), vrai ou faux (notion suivante).
+## exo3
+U = \(\mathbb N\), constante 0 et fonction \(s^1\) (successeur).
+a) Écris tous les termes sans variable qui contiennent au plus trois symboles s. Que désignent-ils ?
+b) On ajoute la fonction \(\mathrm{plus}^2\). Donne trois termes différents qui désignent 2.
+c) Un terme peut-il désigner la valeur « vrai » ? Justifie.
+## sol3
+a) Il y en a **quatre** : \(0\), \(s(0)\), \(s(s(0))\) et \(s(s(s(0)))\). Ils désignent 0, 1, 2 et 3.
+b) Par exemple \(s(s(0))\), \(\mathrm{plus}(s(0),s(0))\) et \(\mathrm{plus}(0,s(s(0)))\). Ce sont trois écritures différentes du même individu : deux termes différents peuvent désigner le même élément de U.
+c) **Non.** D'après la définition 13.2, un terme est construit avec des variables, des constantes et des fonctions de \(U^n\) dans U : il désigne toujours un élément de U. Les valeurs « vrai » et « faux » viennent des prédicats.
+## cartes
+Qu'est-ce que l'univers du discours ? :: L'ensemble U dans lequel les variables prennent leurs valeurs.
+Quelle est la définition récursive d'un terme ? :: Une variable, une constante, ou \(f(t_1,\dots,t_n)\) avec f d'arité n et \(t_1,\dots,t_n\) des termes.
+Que désigne un terme ? :: Un individu, c'est-à-dire un élément de U, jamais une valeur de vérité.
+Qu'est-ce que l'arité d'un symbole fonctionnel ? :: Son nombre d'arguments : une fonction de \(U_1\times\dots\times U_n\) dans U est d'arité n, notée \(f^n\).
+Pourquoi « le frère de x » n'est-il pas une fonction ? :: Une personne peut avoir plusieurs frères ou aucun, alors qu'une fonction donne exactement un résultat.
+## pieges
+- Donner à une fonction un mauvais nombre d'arguments : \(\mathrm{plus}(x)\) n'est pas un terme si plus est d'arité 2.
+- Prendre pour une fonction une relation qui peut avoir zéro ou plusieurs résultats, comme « frère de » : c'est un prédicat.
+- Confondre terme et énoncé : \(\mathrm{pere}(\mathrm{Marc})\) est une personne, pas une phrase vraie ou fausse.
+- Oublier de préciser l'univers : la vérité d'une phrase peut en dépendre.
+- Calculer un terme de l'extérieur vers l'intérieur : on commence par les arguments.
+@Q
+? f est d'arité 2, g est d'arité 1 et a est une constante. Lequel est un terme ?
++ \(g(f(x,a))\)
+- \(f(x)\)
+- \(g(x,a)\)
+- \(f(a,a,x)\)
+= f reçoit bien deux arguments et g un seul. Les trois autres ne respectent pas les arités.
+@Q
+? Un terme désigne…
++ un individu de l'univers du discours
+- une valeur « vrai » ou « faux »
+- une formule
+- un connecteur logique
+= Un terme est construit avec des variables, des constantes et des fonctions à valeurs dans U : il désigne toujours un élément de U.
+@Q
+? U = \(\mathbb N\), \(f(x,y)=x+2y\) et \(g(x)=x^2\). Que vaut \(f(g(2),3)\) ?
++ 10
+- 13
+- 16
+- 64
+= \(g(2)=4\), puis \(f(4,3)=4+2\times 3=10\). On calcule toujours de l'intérieur vers l'extérieur.
+@Q
+? Pourquoi « le frère de x » ne peut-il pas être un symbole fonctionnel ?
++ Une personne peut avoir zéro ou plusieurs frères
+- Un frère n'est pas un élément de l'univers
+- Une fonction doit avoir deux arguments
+- Une fonction ne peut pas contenir de variable
+= Une fonction donne exactement un résultat pour chaque argument. « Être frère de » est une relation : on la représente par un prédicat.
+@Q
+? « x possède une racine carrée dans U » est toujours fausse quand U est…
++ l'ensemble des réels strictement négatifs
+- l'ensemble des réels positifs
+- \(\mathbb N\)
+- \(\mathbb R\)
+= Aucun réel strictement négatif n'a de racine carrée. Dans \(\mathbb R_+\), elle est toujours vraie ; dans \(\mathbb N\) et \(\mathbb R\), seulement pour certaines valeurs.
+
+@N Prédicats, atomes et formules
+## simple
+Un prédicat est une relation entre individus qui donne « vrai » ou « faux » : \(\mathrm{pere}(x,y)\) signifie « x est le père de y ». En remplaçant les variables par des termes, on obtient un atome, par exemple \(\mathrm{pere}(\mathrm{Pierre},\mathrm{Marc})\). Avec les atomes, les connecteurs \(\neg,\wedge,\vee,\Rightarrow,\Leftrightarrow\) et les quantificateurs \(\forall,\exists\), on construit les formules. Un prédicat d'arité 1 exprime une propriété (\(\mathrm{pair}(x)\)), un prédicat d'arité 2 une relation (\(\mathrm{aime}(x,y)\)).
+## rigueur
+**Définition 13.3 (symbole prédicatif).** Soit p une fonction de \(U_1\times\dots\times U_n\) dans {vrai, faux}. Le symbole p est un prédicat d'arité n, noté \(p^n\).
+
+**Définition 13.4 (atome).** Un atome est de la forme \(p(t_1,\dots,t_n)\), où p est un prédicat d'arité n et \(t_1,\dots,t_n\) sont des termes.
+
+**Définition 13.7 (formule).**
+- Un atome est une formule.
+- Si P est une formule, Q un quantificateur et x une variable, alors \(Qx\,.\,P\) est une formule.
+- Si P est une formule, alors \(\neg(P)\) est une formule.
+- Si P et Q sont des formules, alors \((P\wedge Q)\), \((P\vee Q)\), \((P\Rightarrow Q)\) et \((P\Leftrightarrow Q)\) sont des formules.
+- On ne peut construire une formule qu'en appliquant ces règles un nombre fini de fois.
+
+**Termes et atomes.** Les termes vont à l'intérieur des atomes. Un atome ne va jamais à l'intérieur d'un terme, ni d'un autre atome.
+
+**L'égalité.** Le symbole = est un prédicat d'arité 2. On écrit \(x=y\) plutôt que \(=(x,y)\), et \(x\neq y\) pour \(\neg(x=y)\).
+## ex1
+**Atome, terme ou rien ?** Constante a, fonctions \(f^1\) et \(g^2\), prédicats \(P^1\) et \(R^2\).
+1. \(R(a,f(x))\) : **atome**. R reçoit deux termes.
+2. \(P(g(a,x))\) : **atome**. \(g(a,x)\) est un terme.
+3. \(g(a,x)\) : **terme**, pas une formule : il désigne un individu, il n'est ni vrai ni faux.
+4. \(f(R(a,x))\) : **rien**. \(R(a,x)\) est un atome ; on ne peut pas le donner en argument à une fonction.
+5. \(R(P(a),a)\) : **rien**. \(P(a)\) est un atome, pas un terme.
+6. \(\forall x\,.\,(P(x)\Rightarrow R(x,a))\) : **formule**, construite à partir de deux atomes, d'un connecteur et d'un quantificateur.
+## ex2
+**Construire une formule pas à pas** (définition 13.7). On veut écrire « le carré de tout entier pair est pair », avec U = \(\mathbb Z\), le prédicat \(\mathrm{pair}^1\) et la fonction \(\mathrm{carre}^1\).
+1. \(\mathrm{carre}(x)\) est un terme.
+2. \(\mathrm{pair}(x)\) et \(\mathrm{pair}(\mathrm{carre}(x))\) sont des atomes, donc des formules.
+3. \((\mathrm{pair}(x)\Rightarrow\mathrm{pair}(\mathrm{carre}(x)))\) est une formule (règle des connecteurs).
+4. \(\forall x\,.\,(\mathrm{pair}(x)\Rightarrow\mathrm{pair}(\mathrm{carre}(x)))\) est une formule (règle des quantificateurs).
+Elle est vraie dans \(\mathbb Z\) : si \(x=2k\), alors \(x^2=4k^2=2(2k^2)\) est pair.
+## exo1
+Constantes a et b, fonction \(f^1\), prédicats \(P^1\) et \(R^2\). Dis si chaque expression est un terme, une formule, ou ni l'un ni l'autre.
+a) \(f(f(b))\)
+b) \(R(a,f(b))\)
+c) \(P(a,b)\)
+d) \(\neg P(f(a))\)
+e) \(R(a)\wedge P(b)\)
+f) \(f(P(a))\)
+## sol1
+a) **Terme** : f appliquée au terme \(f(b)\).
+b) **Formule** (un atome) : R reçoit deux termes.
+c) **Ni l'un ni l'autre** : P est d'arité 1.
+d) **Formule** : négation d'un atome.
+e) **Ni l'un ni l'autre** : \(R(a)\) n'est pas un atome, car R est d'arité 2. Toute l'expression est donc mal formée.
+f) **Ni l'un ni l'autre** : \(P(a)\) est un atome, pas un terme.
+## exo2
+U = \(\mathbb N\). Prédicats : \(\mathrm{pair}(x)\), \(\mathrm{premier}(x)\) et \(\mathrm{div}(x,y)\) (« x divise y »). Donne la valeur de vérité de :
+a) \(\mathrm{premier}(7)\)
+b) \(\mathrm{div}(3,12)\wedge\mathrm{pair}(3)\)
+c) \(\mathrm{pair}(4)\Rightarrow\mathrm{premier}(4)\)
+d) \(\neg\mathrm{div}(5,12)\vee\mathrm{premier}(9)\)
+e) \(\mathrm{div}(2,9)\Rightarrow\mathrm{pair}(9)\)
+## sol2
+a) **Vrai** : 7 n'a pas d'autre diviseur que 1 et 7.
+b) \(\mathrm{div}(3,12)\) est vrai (\(12=3\times 4\)) mais \(\mathrm{pair}(3)\) est faux : **faux**.
+c) V \(\Rightarrow\) F : **faux** (\(4=2\times 2\) n'est pas premier).
+d) \(\mathrm{div}(5,12)\) est faux (\(12=5\times 2+2\)), donc \(\neg\mathrm{div}(5,12)\) est vrai : la disjonction est **vraie**, sans même regarder \(\mathrm{premier}(9)\).
+e) \(\mathrm{div}(2,9)\) est faux : l'implication est **vraie** (prémisse fausse).
+## exo3
+D'après l'exercice 13.7 du cours : langage \(L=\{f^1,g^1,h^2,R^1,S^2,T^2,=^2\}\). Les expressions ci-dessous sont construites par moi : celles du PDF sont illisibles. Lesquelles sont des formules ? Pour les formules, donne la liste de leurs atomes.
+a) \(\forall x\,.\,T(f(x),x)\)
+b) \(\exists x\,.\,f(x)\)
+c) \(\forall x\,.\,(R(x)\Rightarrow S(h(x,x),g(x)))\)
+d) \(\neg(f(x)=g(y))\)
+e) \(\exists y\,.\,R(x,y)\)
+f) \(T(x,y)\wedge\forall z\,.\,h(z,x)\)
+## sol3
+a) **Formule.** Atome : \(T(f(x),x)\).
+b) **Pas une formule** : \(f(x)\) est un terme. Un quantificateur doit être suivi d'une formule.
+c) **Formule.** Atomes : \(R(x)\) et \(S(h(x,x),g(x))\). \(h(x,x)\) et \(g(x)\) sont des termes, et S est d'arité 2.
+d) **Formule.** Atome : \(f(x)=g(y)\), car = est un prédicat d'arité 2.
+e) **Pas une formule** : R est d'arité 1.
+f) **Pas une formule** : \(h(z,x)\) est un terme. L'expression « \(\forall z\,.\,h(z,x)\) » ne veut rien dire.
+## cartes
+Qu'est-ce qu'un prédicat d'arité n ? :: Une fonction de \(U_1\times\dots\times U_n\) dans {vrai, faux}.
+Qu'est-ce qu'un atome ? :: Une expression \(p(t_1,\dots,t_n)\), où p est un prédicat d'arité n et \(t_1,\dots,t_n\) sont des termes.
+Quelle différence entre \(f(x)\) et \(P(x)\) ? :: \(f(x)\) est un terme (un individu) ; \(P(x)\) est un atome (vrai ou faux).
+Comment construit-on les formules ? :: À partir des atomes, avec \(\neg,\wedge,\vee,\Rightarrow,\Leftrightarrow\) et les quantificateurs, en appliquant les règles un nombre fini de fois.
+R est d'arité 2 et P d'arité 1 : \(R(P(a),b)\) est-il un atome ? :: Non : \(P(a)\) est un atome, pas un terme ; il ne peut pas être un argument de R.
+## pieges
+- Mettre un atome à la place d'un terme : \(R(P(a),b)\), \(f(P(x))\).
+- Quantifier un terme : \(\exists x\,.\,f(x)\) n'est pas une formule.
+- Ne pas respecter l'arité d'un prédicat : \(P(a,b)\) n'existe pas si P est d'arité 1.
+- Oublier que = est un prédicat : \(f(x)=g(y)\) est un atome, pas un terme.
+- Inverser les arguments : \(\mathrm{aime}(x,y)\) et \(\mathrm{aime}(y,x)\) ne disent pas la même chose.
+@Q
+? P est un prédicat d'arité 1, f une fonction d'arité 1 et a une constante. Laquelle est une formule ?
++ \(P(f(a))\)
+- \(f(P(a))\)
+- \(P(a,a)\)
+- \(\forall x\,.\,f(x)\)
+= f(a) est un terme, donc P(f(a)) est un atome. Un atome ne va jamais dans une fonction, P n'a qu'un argument, et f(x) n'est pas une formule.
+@Q
+? Un atome est…
++ un prédicat appliqué à des termes
+- une variable seule
+- une fonction appliquée à des termes
+- un quantificateur suivi d'une variable
+= Définition 13.4 : \(p(t_1,\dots,t_n)\). Une fonction appliquée à des termes donne un terme, pas un atome.
+@Q
+? U = \(\mathbb N\), \(\mathrm{div}(x,y)\) : « x divise y ». Que vaut \(\mathrm{div}(4,10)\vee\mathrm{div}(5,10)\) ?
++ vrai
+- faux
+- ce n'est pas une formule
+- cela dépend de x
+= \(\mathrm{div}(5,10)\) est vrai (\(10=5\times 2\)) : une disjonction avec un membre vrai est vraie.
+@Q
+? Que représente le symbole = en calcul des prédicats ?
++ Un prédicat d'arité 2, écrit \(x=y\)
+- Un connecteur logique, comme \(\Leftrightarrow\)
+- Un symbole fonctionnel d'arité 2
+- Un quantificateur
+= \(x=y\) est un atome, vrai ou faux selon les valeurs de x et de y.
+@Q
+? Avec la convention \(\mathrm{aime}(x,y)\) : « x aime y », comment écrire « Ali aime Awa » ?
++ \(\mathrm{aime}(\mathrm{Ali},\mathrm{Awa})\)
+- \(\mathrm{aime}(\mathrm{Awa},\mathrm{Ali})\)
+- \(\mathrm{Ali}(\mathrm{aime},\mathrm{Awa})\)
+- \(\mathrm{aime}(\mathrm{Ali})\wedge\mathrm{aime}(\mathrm{Awa})\)
+= L'ordre des arguments compte : le premier aime le second. aime(Awa, Ali) dirait l'inverse.
+
+@N Formaliser des phrases
+## simple
+Pour traduire une phrase, on choisit l'univers, on nomme les prédicats, puis on applique quelques schémas à connaître par cœur. « Tous les A sont B » se traduit par \(\forall x\,.\,(A(x)\Rightarrow B(x))\). « Certains A sont B » se traduit par \(\exists x\,.\,(A(x)\wedge B(x))\). Retiens le couple : \(\forall\) va avec \(\Rightarrow\), \(\exists\) va avec \(\wedge\). « Personne n'est parfait » devient \(\forall x\,.\,\neg p(x)\).
+## rigueur
+**Schémas de traduction**
+- « Tous les A sont B » : \(\forall x\,.\,(A(x)\Rightarrow B(x))\).
+- « Certains A sont B », « il existe un A qui est B » : \(\exists x\,.\,(A(x)\wedge B(x))\).
+- « Aucun A n'est B » : \(\forall x\,.\,(A(x)\Rightarrow\neg B(x))\), ou \(\neg\exists x\,.\,(A(x)\wedge B(x))\).
+- « Les A ne sont pas tous B » : \(\neg\forall x\,.\,(A(x)\Rightarrow B(x))\), ou \(\exists x\,.\,(A(x)\wedge\neg B(x))\).
+- « Seuls les A sont B » : \(\forall x\,.\,(B(x)\Rightarrow A(x))\).
+- « Personne n'est P » : \(\forall x\,.\,\neg P(x)\). « Quelqu'un est P » : \(\exists x\,.\,P(x)\).
+
+**Pourquoi \(\Rightarrow\) avec \(\forall\), et \(\wedge\) avec \(\exists\) ?**
+- \(\forall x\,.\,(A(x)\wedge B(x))\) dirait que tout le monde est à la fois A et B.
+- \(\exists x\,.\,(A(x)\Rightarrow B(x))\) serait vraie dès qu'un seul individu n'est pas A (implication à prémisse fausse) : elle ne dit presque rien.
+
+**Plusieurs sortes d'objets.** Quand l'univers mélange par exemple des étudiants et des matières, on ajoute des prédicats de type. « Tout étudiant travaille au moins une matière » (section III.2) devient \(\forall x\,.\,(\mathrm{etudiant}(x)\Rightarrow\exists y\,.\,(\mathrm{matiere}(y)\wedge\mathrm{travaille}(x,y)))\). Le cours l'écrit plus court, \(\forall x\,.\,\exists y\,.\,\mathrm{travaille}(x,y)\), en sous-entendant les types.
+## ex1
+**Exercice 13.2 du cours** (corrigé proposé : le cours n'en donne pas).
+1. « Personne n'est parfait » (\(p(x)\) : x est parfait) : \(\forall x\,.\,\neg p(x)\), ou \(\neg\exists x\,.\,p(x)\).
+2. « 0 est multiple de chaque nombre entier » (\(e(x)\) : x est un entier ; \(m(x,y)\) : x est un multiple de y). « Chaque entier » est un « tout » sur les entiers : \(\forall x\,.\,(e(x)\Rightarrow m(0,x))\). Cette phrase est vraie, car \(0=0\times x\).
+3. « Les absents n'ont pas tous tort » (\(a(x)\) : x est absent ; \(t(x)\) : x a tort). On nie « tous les absents ont tort » : \(\neg\forall x\,.\,(a(x)\Rightarrow t(x))\). Cela équivaut à \(\exists x\,.\,(a(x)\wedge\neg t(x))\) : au moins un absent n'a pas tort.
+## ex2
+**Lire une formule en français**, avec les prédicats de l'exercice 13.3 du cours : \(\text{curé}(x)\), \(\text{vélo}(y)\) et \(\text{possède}(x,y)\). Les formules sont construites par moi, car les symboles du PDF sont illisibles.
+1. \(\forall x\,.\,(\text{vélo}(x)\Rightarrow\exists z\,.\,(\text{curé}(z)\wedge\text{possède}(z,x)))\) : « Tout vélo appartient à au moins un curé. »
+2. \(\exists x\,.\,(\text{curé}(x)\wedge\forall y\,.\,(\text{vélo}(y)\Rightarrow\neg\text{possède}(x,y)))\) : « Il existe un curé qui ne possède aucun vélo. »
+3. \(\forall x\,.\,(\text{curé}(x)\Rightarrow\exists y\,.\,(\text{vélo}(y)\wedge\text{possède}(x,y)))\) : « Tout curé possède au moins un vélo. »
+Méthode : on lit les quantificateurs de gauche à droite. « \(\forall x\,.\,(A(x)\Rightarrow\dots)\) » se lit « tout A… » ; « \(\exists x\,.\,(A(x)\wedge\dots)\) » se lit « il existe un A qui… ».
+## exo1
+U = les étudiants de la promotion ; \(s(x)\) : x est sérieux ; \(r(x)\) : x réussit. Traduis :
+a) Tous les étudiants sont sérieux.
+b) Certains étudiants sont sérieux.
+c) Aucun étudiant n'est sérieux.
+d) Tous les étudiants sérieux réussissent.
+e) Certains étudiants réussissent sans être sérieux.
+## sol1
+a) \(\forall x\,.\,s(x)\). Ici U ne contient que des étudiants : pas besoin de prédicat « étudiant ».
+b) \(\exists x\,.\,s(x)\).
+c) \(\forall x\,.\,\neg s(x)\), ou \(\neg\exists x\,.\,s(x)\).
+d) \(\forall x\,.\,(s(x)\Rightarrow r(x))\).
+e) \(\exists x\,.\,(r(x)\wedge\neg s(x))\).
+## exo2
+Exercice 13.9 du cours. Des objets de couleurs différentes portent chacun un numéro et ont une forme (cube, sphère, prisme). Avec les prédicats \(\mathrm{pair}(x)\), \(\mathrm{sphere}(x)\), \(\mathrm{vert}(x)\), traduis :
+a) Si un objet est sphérique, alors cet objet n'est pas vert ou porte un numéro impair.
+b) S'il existe un objet vert sphérique, alors il existe un objet vert portant un numéro impair.
+c) Si tout objet vert porte un numéro impair, alors aucun objet sphérique n'est vert.
+## sol2
+Corrigé proposé (le cours n'en donne pas). « Impair » se traduit par \(\neg\mathrm{pair}\).
+a) « Un objet » désigne ici n'importe quel objet : c'est un « tout ». \(\forall x\,.\,(\mathrm{sphere}(x)\Rightarrow(\neg\mathrm{vert}(x)\vee\neg\mathrm{pair}(x)))\).
+b) Une implication entre deux phrases existentielles : \((\exists x\,.\,(\mathrm{vert}(x)\wedge\mathrm{sphere}(x)))\Rightarrow(\exists y\,.\,(\mathrm{vert}(y)\wedge\neg\mathrm{pair}(y)))\).
+c) \((\forall x\,.\,(\mathrm{vert}(x)\Rightarrow\neg\mathrm{pair}(x)))\Rightarrow(\forall y\,.\,(\mathrm{sphere}(y)\Rightarrow\neg\mathrm{vert}(y)))\).
+Dans b) et c), les parenthèses autour de chaque bloc quantifié sont indispensables, et on peut prendre une lettre différente dans chaque bloc pour plus de clarté.
+## exo3
+Compter avec l'égalité. Avec \(\text{curé}(x)\), \(\text{vélo}(y)\), \(\text{possède}(x,y)\) et le prédicat =, traduis :
+a) Tout curé possède au plus un vélo.
+b) Il existe exactement un curé.
+## sol3
+a) « Au plus un » : si un curé possède deux vélos y et z, alors ce sont les mêmes.
+\(\forall x\,.\,(\text{curé}(x)\Rightarrow\forall y\,.\,\forall z\,.\,((\text{vélo}(y)\wedge\text{vélo}(z)\wedge\text{possède}(x,y)\wedge\text{possède}(x,z))\Rightarrow y=z))\)
+Forme équivalente (par contraposition) : deux vélos différents ne peuvent pas appartenir tous les deux au même curé, \(\forall y\,.\,\forall z\,.\,((\text{vélo}(y)\wedge\text{vélo}(z)\wedge y\neq z)\Rightarrow(\neg\text{possède}(x,y)\vee\neg\text{possède}(x,z)))\).
+b) « Exactement un » = « au moins un » et « au plus un » : il existe un curé x, et tout curé y est égal à x.
+\(\exists x\,.\,(\text{curé}(x)\wedge\forall y\,.\,(\text{curé}(y)\Rightarrow y=x))\)
+## cartes
+Comment traduire « Tous les A sont B » ? :: \(\forall x\,.\,(A(x)\Rightarrow B(x))\).
+Comment traduire « Certains A sont B » ? :: \(\exists x\,.\,(A(x)\wedge B(x))\).
+Comment traduire « Aucun A n'est B » ? :: \(\forall x\,.\,(A(x)\Rightarrow\neg B(x))\), ou \(\neg\exists x\,.\,(A(x)\wedge B(x))\).
+Pourquoi \(\exists x\,.\,(A(x)\Rightarrow B(x))\) traduit-elle mal « certains A sont B » ? :: Elle est vraie dès qu'un individu n'est pas A (prémisse fausse), même si aucun A n'est B.
+Comment dire « il y a au plus un x tel que P(x) » ? :: \(\forall x\,.\,\forall y\,.\,((P(x)\wedge P(y))\Rightarrow x=y)\).
+## pieges
+- Utiliser \(\wedge\) avec \(\forall\) : \(\forall x\,.\,(A(x)\wedge B(x))\) dit que tout le monde est A, pas que les A sont B.
+- Utiliser \(\Rightarrow\) avec \(\exists\) : \(\exists x\,.\,(A(x)\Rightarrow B(x))\) est presque toujours vraie et ne traduit pas « certains A sont B ».
+- Confondre « les A ne sont pas tous B » (au moins un A n'est pas B) et « aucun A n'est B ».
+- Inverser « seuls les A sont B » : c'est \(\forall x\,.\,(B(x)\Rightarrow A(x))\).
+- Oublier les prédicats de type quand l'univers mélange plusieurs sortes d'objets.
+@Q
+? U = les étudiants. « Tous les étudiants sérieux réussissent » (\(s(x)\), \(r(x)\)) se traduit par…
++ \(\forall x\,.\,(s(x)\Rightarrow r(x))\)
+- \(\forall x\,.\,(s(x)\wedge r(x))\)
+- \(\exists x\,.\,(s(x)\wedge r(x))\)
+- \(\forall x\,.\,(r(x)\Rightarrow s(x))\)
+= Schéma « tous les A sont B ». La 2e dit que tous sont sérieux et réussissent ; la 4e dit que seuls les sérieux réussissent.
+@Q
+? U = les personnes. « Certains étudiants sont absents » (\(e(x)\), \(a(x)\)) se traduit par…
++ \(\exists x\,.\,(e(x)\wedge a(x))\)
+- \(\exists x\,.\,(e(x)\Rightarrow a(x))\)
+- \(\forall x\,.\,(e(x)\Rightarrow a(x))\)
+- \(\forall x\,.\,(e(x)\wedge a(x))\)
+= \(\exists\) va avec \(\wedge\). La 2e serait vraie dès qu'une personne n'est pas étudiante.
+@Q
+? « Personne n'est parfait » (\(p(x)\)) se traduit par…
++ \(\forall x\,.\,\neg p(x)\)
+- \(\neg\forall x\,.\,p(x)\)
+- \(\exists x\,.\,\neg p(x)\)
+- \(\neg p(x)\)
+= Les 2e et 3e disent seulement « pas tout le monde est parfait ». La 4e n'est pas une proposition : x y est libre.
+@Q
+? « Les absents n'ont pas tous tort » (\(a(x)\), \(t(x)\)) se traduit par…
++ \(\exists x\,.\,(a(x)\wedge\neg t(x))\)
+- \(\forall x\,.\,(a(x)\Rightarrow\neg t(x))\)
+- \(\exists x\,.\,(a(x)\Rightarrow\neg t(x))\)
+- \(\neg\exists x\,.\,(a(x)\wedge t(x))\)
+= « Pas tous » = au moins un absent n'a pas tort. La 2e et la 4e disent « aucun absent n'a tort », ce qui est plus fort.
+@Q
+? « Seuls les membres peuvent voter » (\(m(x)\), \(v(x)\)) se traduit par…
++ \(\forall x\,.\,(v(x)\Rightarrow m(x))\)
+- \(\forall x\,.\,(m(x)\Rightarrow v(x))\)
+- \(\exists x\,.\,(m(x)\wedge v(x))\)
+- \(\forall x\,.\,(m(x)\wedge v(x))\)
+= Si quelqu'un vote, c'est un membre. La 2e dirait que tous les membres votent, ce qui est autre chose.
+
+@CH M3C2 | Les quantificateurs
+## source
+Suit le chapitre 13 du cours officiel de logique (planches « Partie 2 »), section III (quantificateurs universel et existentiel, alternance, portée) et section IV.1 (valeur de vérité).
+## intro
+\(\forall\) et \(\exists\) transforment une expression qui dépend de x en une proposition. Il faut savoir les évaluer, repérer quelles variables ils lient, et lire correctement leur ordre.
+## lien
+LG4
+
+@N Les quantificateurs et leur valeur de vérité
+## simple
+\(\forall x\,.\,p(x)\) se lit « pour tout x, p(x) » : elle est vraie si p(x) est vraie pour chaque élément de l'univers, et un seul contre-exemple suffit à la rendre fausse. \(\exists x\,.\,p(x)\) se lit « il existe x tel que p(x) » : elle est vraie dès qu'un élément convient, et fausse seulement si aucun ne convient. Sur un univers fini, on peut tout vérifier en faisant la liste des éléments. Une même formule peut être vraie dans un univers et fausse dans un autre.
+## rigueur
+**Définition 13.5 et section III.2.** \(\forall\) est le quantificateur universel (un A renversé, pour « All ») ; \(\exists\) est le quantificateur existentiel (un E retourné, pour « Exists »).
+
+**Valeur de vérité (section IV.1)**
+- \(\forall x\,.\,p(x)\) est vraie si p(x) est vraie pour toute valeur de x dans U. S'il y a une seule valeur de x pour laquelle p(x) est fausse, elle est fausse.
+- \(\exists x\,.\,p(x)\) est vraie si l'on trouve une valeur de x pour laquelle p(x) est vraie. Si p(x) est fausse pour tout x de U, elle est fausse.
+
+**Univers fini.** Si \(U=\{a_1,\dots,a_n\}\) :
+- \(\forall x\,.\,p(x)\) a la même valeur que \(p(a_1)\wedge\dots\wedge p(a_n)\) ;
+- \(\exists x\,.\,p(x)\) a la même valeur que \(p(a_1)\vee\dots\vee p(a_n)\).
+
+**Méthode**
+- Prouver un \(\forall\) : un raisonnement valable pour un x quelconque (des exemples ne suffisent pas).
+- Réfuter un \(\forall\) : un seul contre-exemple.
+- Prouver un \(\exists\) : un seul exemple, appelé témoin.
+- Réfuter un \(\exists\) : montrer que tous les x échouent.
+
+**Convention habituelle (non écrite dans le cours).** L'univers U n'est jamais vide.
+## ex1
+**Univers fini** \(U=\{1,2,3,4\}\).
+1. \(\forall x\,.\,x\le 4\) : 1, 2, 3 et 4 sont tous \(\le 4\). **Vraie.**
+2. \(\forall x\,.\,\mathrm{pair}(x)\) : 1 n'est pas pair. **Fausse** (contre-exemple : x = 1).
+3. \(\exists x\,.\,x^2=9\) : x = 3 convient. **Vraie.**
+4. \(\exists x\,.\,x>4\) : aucun élément n'est plus grand que 4. **Fausse.**
+5. \(\forall x\,.\,(\mathrm{pair}(x)\Rightarrow x\ge 2)\) : pour 2 et 4, la conclusion est vraie ; pour 1 et 3, la prémisse est fausse, donc l'implication est vraie. **Vraie.**
+## ex2
+**Même formule, univers différents.**
+1. \(\exists x\,.\,x^2=2\) : **fausse** dans \(\mathbb Q\), car \(\sqrt 2\) est irrationnel ; **vraie** dans \(\mathbb R\), avec le témoin \(x=\sqrt 2\).
+2. \(\forall x\,.\,x\ge 0\) : **vraie** dans \(\mathbb N\) ; **fausse** dans \(\mathbb Z\), contre-exemple \(x=-1\).
+3. \(\exists x\,.\,x+1=0\) : **fausse** dans \(\mathbb N\) ; **vraie** dans \(\mathbb Z\), avec le témoin \(x=-1\).
+Conclusion : on ne donne jamais la valeur d'une formule quantifiée sans avoir précisé U.
+## exo1
+\(U=\{0,1,2,3\}\). Donne la valeur de vérité de chaque formule.
+a) \(\forall x\,.\,x<4\)
+b) \(\exists x\,.\,x>3\)
+c) \(\forall x\,.\,x^2\le 9\)
+d) \(\exists x\,.\,(\mathrm{pair}(x)\wedge x>2)\)
+e) \(\forall x\,.\,(\mathrm{impair}(x)\Rightarrow x\le 3)\)
+## sol1
+a) **Vraie** : 0, 1, 2 et 3 sont tous \(<4\).
+b) **Fausse** : le plus grand élément est 3.
+c) **Vraie** : les carrés valent 0, 1, 4 et 9, tous \(\le 9\).
+d) **Fausse** : les éléments pairs sont 0 et 2, et aucun n'est \(>2\).
+e) **Vraie** : les éléments impairs sont 1 et 3, tous deux \(\le 3\) ; pour 0 et 2, la prémisse est fausse.
+## exo2
+Pour chaque formule, dis dans lesquels des univers \(\mathbb N\), \(\mathbb Z\), \(\mathbb Q\), \(\mathbb R\) elle est vraie.
+a) \(\exists x\,.\,2x=1\)
+b) \(\forall x\,.\,x^2\ge x\)
+c) \(\exists x\,.\,x^2=3\)
+d) \(\forall x\,.\,(x>0\Rightarrow x\ge 1)\)
+## sol2
+a) La seule solution est \(x=\frac12\). Vraie dans \(\mathbb Q\) et \(\mathbb R\) ; fausse dans \(\mathbb N\) et \(\mathbb Z\).
+b) \(x^2\ge x\) équivaut à \(x(x-1)\ge 0\), c'est-à-dire \(x\le 0\) ou \(x\ge 1\). Tout entier vérifie cela : vraie dans \(\mathbb N\) et \(\mathbb Z\). Fausse dans \(\mathbb Q\) et \(\mathbb R\) : contre-exemple \(x=\frac12\), car \(\frac14<\frac12\).
+c) Les solutions \(\pm\sqrt 3\) sont irrationnelles : vraie seulement dans \(\mathbb R\).
+d) Un entier strictement positif vaut au moins 1 : vraie dans \(\mathbb N\) et \(\mathbb Z\). Fausse dans \(\mathbb Q\) et \(\mathbb R\) : contre-exemple \(x=\frac12\).
+## exo3
+D'après l'exercice 13.16 du cours (formules reconstruites : les symboles du PDF sont illisibles). On rappelle que \(x\neq y\) abrège \(\neg(x=y)\).
+- \(\varphi_1=\forall x\,.\,\forall y\,.\,\forall z\,.\,(x=y\vee y=z\vee z=x)\)
+- \(\varphi_2=\exists x\,.\,\exists y\,.\,\exists z\,.\,(x\neq y\wedge y\neq z\wedge z\neq x)\)
+a) Donne la valeur de \(\varphi_1\) et de \(\varphi_2\) dans \(U_1=\{0\}\), \(U_2=\{0,1\}\) et \(U_3=\{0,1,3\}\).
+b) Que disent ces formules sur le nombre d'éléments de U ?
+## sol3
+a) \(\varphi_1\) : quand on choisit trois éléments x, y, z (pas forcément différents) dans un univers d'au plus deux éléments, deux d'entre eux sont forcément égaux. Elle est **vraie** dans \(U_1\) et \(U_2\). Dans \(U_3\), le choix \(x=0\), \(y=1\), \(z=3\) est un contre-exemple : **fausse**.
+\(\varphi_2\) : il faut trouver trois éléments deux à deux distincts. **Fausse** dans \(U_1\) et \(U_2\), **vraie** dans \(U_3\) (témoins 0, 1, 3).
+b) \(\varphi_1\) dit « U a au plus 2 éléments » ; \(\varphi_2\) dit « U a au moins 3 éléments ». D'ailleurs \(\varphi_2\) est exactement la négation de \(\varphi_1\) (chapitre 3).
+## cartes
+Quand \(\forall x\,.\,p(x)\) est-elle fausse ? :: Dès qu'il existe une valeur de x dans U pour laquelle p(x) est fausse : un seul contre-exemple suffit.
+Quand \(\exists x\,.\,p(x)\) est-elle fausse ? :: Quand p(x) est fausse pour toutes les valeurs de x dans U.
+Sur \(U=\{a,b,c\}\), à quoi revient \(\forall x\,.\,p(x)\) ? :: À \(p(a)\wedge p(b)\wedge p(c)\).
+Sur \(U=\{a,b,c\}\), à quoi revient \(\exists x\,.\,p(x)\) ? :: À \(p(a)\vee p(b)\vee p(c)\).
+Comment prouve-t-on \(\exists x\,.\,p(x)\) ? :: En donnant un témoin : une valeur précise a de U telle que p(a) est vraie.
+## pieges
+- « Prouver » un \(\forall\) avec quelques exemples : des exemples favorables ne prouvent jamais un « pour tout ».
+- Croire qu'il faut plusieurs exemples pour un \(\exists\) : un seul témoin suffit.
+- Oublier de préciser l'univers : \(\exists x\,.\,2x=1\) est fausse dans \(\mathbb Z\) et vraie dans \(\mathbb Q\).
+- Chercher un contre-exemple « général » : un seul cas suffit pour rendre un \(\forall\) faux.
+- Oublier que, dans \(\forall x\,.\,(A(x)\Rightarrow B(x))\), les x qui ne sont pas A rendent l'implication vraie.
+@Q
+? \(U=\{1,2,3\}\). La formule \(\forall x\,.\,x^2<9\) est…
++ fausse : x = 3 donne 9
+- vraie
+- vraie, car 1 et 4 sont plus petits que 9
+- sans valeur, car ce n'est pas une proposition
+= \(3^2=9\) n'est pas \(<9\) : ce contre-exemple suffit.
+@Q
+? Pour montrer que \(\forall x\,.\,p(x)\) est fausse, il suffit…
++ d'un x pour lequel p(x) est fausse
+- de trois x pour lesquels p(x) est fausse
+- de montrer que p(x) est fausse pour tout x
+- d'un x pour lequel p(x) est vraie
+= Un seul contre-exemple rend fausse une formule universelle (section IV.1).
+@Q
+? \(\exists x\,.\,x^2=2\) est vraie dans…
++ \(\mathbb R\)
+- \(\mathbb N\)
+- \(\mathbb Z\)
+- \(\mathbb Q\)
+= Les solutions \(\pm\sqrt 2\) ne sont ni entières ni rationnelles : il faut \(U=\mathbb R\).
+@Q
+? \(U=\{a,b\}\). La formule \(\exists x\,.\,p(x)\) a la même valeur que…
++ \(p(a)\vee p(b)\)
+- \(p(a)\wedge p(b)\)
+- \(p(a)\Rightarrow p(b)\)
+- \(\neg p(a)\vee\neg p(b)\)
+= Sur un univers fini, « il existe » est un « ou » sur tous les éléments.
+@Q
+? Dans \(U=\mathbb N\), la formule \(\forall x\,.\,(x>0\Rightarrow x\ge 1)\) est…
++ vraie
+- fausse, contre-exemple x = 0
+- fausse, contre-exemple \(x=\frac12\)
+- sans valeur, car x est libre
+= Pour x = 0, la prémisse est fausse et l'implication est vraie. \(\frac12\) n'est pas dans \(\mathbb N\). Et x est lié par \(\forall\).
+
+@N Variables libres, variables liées et portée
+## simple
+Dans \(\forall x\,.\,\mathrm{travaille}(x,\mathrm{maths})\), la variable x est « attrapée » par le quantificateur : elle est liée, et la formule est une proposition. Dans \(\mathrm{travaille}(x,\mathrm{maths})\) seul, x est libre : la formule n'a pas de valeur tant qu'on ne dit pas qui est x. La portée d'un quantificateur est la partie de la formule qu'il couvre, en général la parenthèse qui le suit. Une même lettre peut être liée à un endroit et libre à un autre.
+## rigueur
+**Remarque 13.1.** La présence d'un quantificateur est indispensable pour donner un sens aux formules avec variables :
+- \(\forall x\,.\,\mathrm{travaille}(x,\mathrm{maths})\) est une proposition ; x y est liée ;
+- \(\mathrm{travaille}(x,\mathrm{maths})\) n'en est pas une ; x y est libre. Elle le devient si l'on remplace x par un terme précis : \(\mathrm{travaille}(\mathrm{Jean},\mathrm{maths})\).
+
+**Définition 13.6 (portée).** La portée d'un quantificateur est la partie de la formule qu'il couvre. Par convention, un quantificateur est prioritaire sur tous les connecteurs : sa portée est délimitée par les parenthèses qui le suivent.
+Ainsi, \(\forall x\,.\,P(x)\vee Q(x)\) se lit \((\forall x\,.\,P(x))\vee Q(x)\).
+
+**Occurrences.** Une occurrence de x dans un atome est liée si elle est dans la portée d'un \(\forall x\) ou d'un \(\exists x\) ; sinon elle est libre. Une variable est libre dans une formule si elle y a au moins une occurrence libre.
+
+**Formule close.** Une formule sans variable libre est une proposition : dans un univers donné, elle a une valeur de vérité.
+
+**Renommage.** Le nom d'une variable liée n'a pas d'importance : \(\forall x\,.\,A(x)\approx\forall y\,.\,A(y)\), à condition que y soit une lettre nouvelle.
+
+**À signaler.** Beaucoup de livres lisent au contraire le point comme « jusqu'à la fin de la formule ». Pour éviter toute ambiguïté, on écrit toujours les parenthèses, comme dans ce module.
+## ex1
+**Exercice 13.1 du cours, formule 2** (parenthèses ajoutées) : \(A=(\forall x\,.\,P(x,y,z))\vee(\forall z\,.\,(Q(z)\Rightarrow R(z)))\).
+1. Variables de A : x, y et z.
+2. x : sa seule occurrence, dans \(P(x,y,z)\), est dans la portée de \(\forall x\). **Liée.**
+3. y : aucun quantificateur ne porte sur y. **Libre.**
+4. z : dans \(P(x,y,z)\), z n'est sous aucun \(\forall z\) ou \(\exists z\) : **libre**. Dans \(Q(z)\) et \(R(z)\), z est dans la portée de \(\forall z\) : **liée**.
+5. Variables libres de A : y et z. A n'est donc pas une proposition.
+## ex2
+**Une portée plus courte qu'il n'y paraît** (d'après l'exercice 13.1, formule 3 ; connecteur choisi par moi) :
+\(A=\forall x\,.\,((\exists y\,.\,P(x,y))\Rightarrow(\exists z\,.\,Q(x,y,z)))\)
+1. x est liée partout : \(\forall x\) couvre toute la formule.
+2. La portée de \(\exists y\) se limite à \(P(x,y)\). Le y de \(P(x,y)\) est lié, mais celui de \(Q(x,y,z)\) est **libre**.
+3. z est lié par \(\exists z\).
+4. Pour rendre la situation lisible, on renomme la variable liée : \(\forall x\,.\,((\exists u\,.\,P(x,u))\Rightarrow(\exists z\,.\,Q(x,y,z)))\). On voit alors que le y restant est libre, et que A dépend de sa valeur.
+## exo1
+Pour chaque formule, donne les variables libres et dis si c'est une proposition.
+a) \(\forall x\,.\,P(x)\)
+b) \(P(x)\wedge\exists y\,.\,R(x,y)\)
+c) \(\exists x\,.\,\forall y\,.\,R(x,y)\)
+d) \(\forall x\,.\,R(x,y)\)
+e) \((\forall x\,.\,P(x))\wedge Q(x)\)
+## sol1
+a) Aucune : c'est une proposition.
+b) x est libre (y est lié) : pas une proposition.
+c) Aucune : c'est une proposition.
+d) y est libre : pas une proposition.
+e) Le x de \(P(x)\) est lié, mais celui de \(Q(x)\) est libre : x est une variable libre, ce n'est pas une proposition.
+## exo2
+D'après l'exercice 13.14 du cours (connecteurs choisis par moi, car le PDF est illisible). Avec la convention du cours (quantificateur prioritaire), dis pour chaque formule si c'est une négation, une conjonction, une disjonction, une implication ou une quantification. Donne la portée des quantificateurs et les occurrences libres.
+a) \(\forall x\,.\,A(x,y)\wedge B(x)\)
+b) \(\forall x\,.\,(\exists y\,.\,A(x,y)\Rightarrow B(x))\)
+c) \(\forall x\,.\,A(x,y)\Rightarrow B(x)\)
+d) \(\forall x\,.\,A(x,x)\vee\exists y\,.\,B(y)\)
+## sol2
+a) Elle se lit \((\forall x\,.\,A(x,y))\wedge B(x)\) : **conjonction**. Portée de \(\forall x\) : \(A(x,y)\). Occurrences libres : y dans A, et x dans \(B(x)\).
+b) **Quantification universelle**. Portée de \(\forall x\) : toute la parenthèse. À l'intérieur, \(\exists y\,.\,A(x,y)\Rightarrow B(x)\) se lit \((\exists y\,.\,A(x,y))\Rightarrow B(x)\) : la portée de \(\exists y\) est \(A(x,y)\). Aucune occurrence libre.
+c) Elle se lit \((\forall x\,.\,A(x,y))\Rightarrow B(x)\) : **implication**. Occurrences libres : y dans A, et x dans \(B(x)\).
+d) Elle se lit \((\forall x\,.\,A(x,x))\vee(\exists y\,.\,B(y))\) : **disjonction**. Portées : \(A(x,x)\) pour \(\forall x\), \(B(y)\) pour \(\exists y\). Aucune occurrence libre.
+## exo3
+Soit \(F=(\exists x\,.\,P(x,y))\wedge(\forall y\,.\,(Q(y)\Rightarrow P(x,y)))\).
+a) Pour chaque occurrence de x et de y, dis si elle est libre ou liée.
+b) Réécris F en renommant les variables liées pour qu'aucune lettre ne soit à la fois libre et liée.
+c) F est-elle une proposition ? Sinon, de quoi dépend sa valeur ?
+## sol3
+a) Dans le premier bloc, x est lié par \(\exists x\) et y est libre. Dans le second bloc, y est lié par \(\forall y\) (dans \(Q(y)\) et dans \(P(x,y)\)) et x est libre. Chaque lettre est donc libre à un endroit et liée à un autre.
+b) On ne renomme que les variables liées, avec des lettres nouvelles : \(F\approx(\exists u\,.\,P(u,y))\wedge(\forall v\,.\,(Q(v)\Rightarrow P(x,v)))\). Variables libres : x et y. Variables liées : u et v.
+c) Non : sa valeur dépend des valeurs données à x et à y.
+## cartes
+Qu'est-ce que la portée d'un quantificateur ? :: La partie de la formule qu'il couvre, en général la parenthèse qui le suit.
+Quand une occurrence de x est-elle liée ? :: Quand elle se trouve dans la portée d'un \(\forall x\) ou d'un \(\exists x\).
+\(\mathrm{travaille}(x,\mathrm{maths})\) est-elle une proposition ? :: Non : x y est libre. \(\forall x\,.\,\mathrm{travaille}(x,\mathrm{maths})\) ou \(\mathrm{travaille}(\mathrm{Jean},\mathrm{maths})\) en sont.
+Comment le cours lit-il \(\forall x\,.\,P(x)\vee Q(x)\) ? :: \((\forall x\,.\,P(x))\vee Q(x)\) : le quantificateur est prioritaire, le x de Q(x) est libre.
+Peut-on changer le nom d'une variable liée ? :: Oui, avec une lettre nouvelle : \(\forall x\,.\,A(x)\approx\forall y\,.\,A(y)\).
+## pieges
+- Croire qu'une lettre est soit libre partout, soit liée partout : elle peut avoir des occurrences des deux sortes.
+- Étendre la portée au-delà de la parenthèse : avec la convention du cours, \(\forall x\,.\,P(x)\vee Q(x)\) ne couvre pas \(Q(x)\).
+- Renommer une variable libre : on ne renomme que les variables liées.
+- Renommer avec une lettre déjà utilisée dans la formule : elle serait capturée.
+@Q
+? Dans \(\exists y\,.\,R(x,y)\)…
++ x est libre et y est liée
+- x et y sont liées
+- x est liée et y est libre
+- x et y sont libres
+= Le seul quantificateur porte sur y. Rien ne lie x.
+@Q
+? Laquelle de ces formules est une proposition (sans variable libre) ?
++ \(\forall x\,.\,\exists y\,.\,R(x,y)\)
+- \(\forall x\,.\,R(x,y)\)
+- \(P(x)\wedge\exists x\,.\,Q(x)\)
+- \(\exists y\,.\,R(x,y)\)
+= Dans les trois autres, une variable reste libre : y, le x de P(x), puis x.
+@Q
+? Avec la convention du cours, \(\forall x\,.\,P(x)\wedge Q(x)\) est…
++ une conjonction, dont le second x est libre
+- une quantification universelle sans variable libre
+- une expression mal formée
+- une disjonction
+= Le quantificateur est prioritaire : on lit \((\forall x\,.\,P(x))\wedge Q(x)\).
+@Q
+? Dans \((\forall x\,.\,P(x,y,z))\vee(\forall z\,.\,(Q(z)\Rightarrow R(z)))\), quelles sont les variables libres ?
++ y et z
+- y seulement
+- x et y
+- aucune
+= y n'est jamais lié ; le z de \(P(x,y,z)\) est hors de la portée de \(\forall z\) (exercice 13.1).
+@Q
+? Quel renommage de \(\forall x\,.\,R(x,y)\) est correct ?
++ \(\forall z\,.\,R(z,y)\)
+- \(\forall y\,.\,R(y,y)\)
+- \(\forall x\,.\,R(x,z)\)
+- \(\forall z\,.\,R(x,y)\)
+= Avec y, la variable libre serait capturée. Remplacer y change la variable libre. Le dernier oublie de renommer l'occurrence de x.
+
+@N L'ordre des quantificateurs
+## simple
+Deux quantificateurs de même sorte peuvent s'échanger : \(\forall x\,.\,\forall y\) revient à \(\forall y\,.\,\forall x\). Mais on n'a pas le droit d'échanger \(\forall\) et \(\exists\). \(\forall x\,.\,\exists y\,.\,\mathrm{travaille}(x,y)\) : chaque étudiant travaille une matière, qui peut changer d'un étudiant à l'autre. \(\exists y\,.\,\forall x\,.\,\mathrm{travaille}(x,y)\) : il existe une matière que tous les étudiants travaillent, la même pour tous. Dans \(\forall x\,.\,\exists y\), le y peut dépendre de x.
+## rigueur
+**Section III.3.** Il est interdit d'intervertir des quantificateurs de symboles différents.
+
+**Échanges permis**
+\[\forall x\,.\,\forall y\,.\,P\approx\forall y\,.\,\forall x\,.\,P\]
+\[\exists x\,.\,\exists y\,.\,P\approx\exists y\,.\,\exists x\,.\,P\]
+On abrège \(\forall x\,.\,\forall y\,.\,P\) en \(\forall x,y\,.\,P\), et de même avec \(\exists\).
+
+**Un seul sens**
+\(\exists y\,.\,\forall x\,.\,P(x,y)\models\forall x\,.\,\exists y\,.\,P(x,y)\)
+S'il existe un y qui convient pour tous les x, alors chaque x a un y qui lui convient. La réciproque est fausse.
+
+**Lecture.** Dans \(\forall x\,.\,\exists y\,.\,P(x,y)\), le y peut dépendre de x : on peut le voir comme \(y=f(x)\). Dans \(\exists y\,.\,\forall x\,.\,P(x,y)\), un même y convient pour tous les x.
+
+**Contre-exemple classique.** U = \(\mathbb N\), \(P(x,y)\) : \(x<y\).
+- \(\forall x\,.\,\exists y\,.\,x<y\) est vraie : pour chaque x, \(y=x+1\) convient.
+- \(\exists y\,.\,\forall x\,.\,x<y\) est fausse : si un tel y existait, le choix \(x=y\) donnerait \(y<y\).
+## ex1
+**Exemple 13.4 et exercice 13.5 du cours** (corrigé proposé). \(\mathrm{aime}(x,y)\) : « x aime y ».
+a) Quelqu'un aime Valentine : \(\exists x\,.\,\mathrm{aime}(x,\mathrm{Valentine})\).
+b) Personne n'aime Quentin : \(\forall x\,.\,\neg\mathrm{aime}(x,\mathrm{Quentin})\).
+c) Toute personne aime quelqu'un : \(\forall x\,.\,\exists y\,.\,\mathrm{aime}(x,y)\).
+d) Quelqu'un est aimé de tous : \(\exists y\,.\,\forall x\,.\,\mathrm{aime}(x,y)\).
+e) Toute personne s'aime : \(\forall x\,.\,\mathrm{aime}(x,x)\).
+f) Il n'y a personne qui ne s'aime pas : \(\neg\exists x\,.\,\neg\mathrm{aime}(x,x)\), qui équivaut à e).
+c) et d) utilisent les mêmes symboles dans un ordre différent. d) entraîne c), mais pas l'inverse : chacun peut aimer quelqu'un sans qu'il y ait une personne aimée de tous.
+## ex2
+**Trouver le témoin.** U = \(\mathbb Z\).
+1. \(\forall x\,.\,\exists y\,.\,x+y=0\) : soit x un entier quelconque. Le choix \(y=-x\) donne \(x+(-x)=0\). **Vraie** ; le témoin y dépend de x.
+2. \(\exists y\,.\,\forall x\,.\,x+y=0\) : supposons qu'un tel y existe. Avec \(x=0\), on obtient \(y=0\). Avec \(x=1\), on obtient \(1+0=0\), ce qui est faux. **Fausse.**
+3. Mêmes symboles, ordre différent, valeurs différentes : l'ordre des quantificateurs change le sens.
+## exo1
+U = les personnes, \(\mathrm{aime}(x,y)\) : « x aime y ». Traduis en français :
+a) \(\exists x\,.\,\exists y\,.\,\mathrm{aime}(x,y)\)
+b) \(\forall x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+c) \(\exists x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+d) \(\forall y\,.\,\exists x\,.\,\mathrm{aime}(x,y)\)
+## sol1
+a) Quelqu'un aime quelqu'un.
+b) Tout le monde aime tout le monde.
+c) Quelqu'un aime tout le monde.
+d) Toute personne est aimée par quelqu'un : chacun a au moins une personne qui l'aime.
+## exo2
+U = \(\mathbb Z\). Donne la valeur de vérité de chaque formule, avec une justification.
+a) \(\exists x\,.\,\forall y\,.\,x\le y\)
+b) \(\forall x\,.\,\exists y\,.\,y^2=x\)
+c) \(\exists y\,.\,\forall x\,.\,x\times y=0\)
+d) \(\forall x\,.\,\exists y\,.\,y>x\)
+## sol2
+a) **Fausse** : \(\mathbb Z\) n'a pas de plus petit élément. Pour tout x, le choix \(y=x-1\) donne \(x\le x-1\), qui est faux.
+b) **Fausse** : contre-exemple \(x=2\), qui n'est le carré d'aucun entier.
+c) **Vraie** : le témoin \(y=0\) convient pour tout x, car \(x\times 0=0\).
+d) **Vraie** : pour tout x, \(y=x+1\) convient.
+## exo3
+Exercice 13.6 du cours (planètes), corrigé proposé. Prédicats : \(\mathrm{planete}(x)\) ; \(\mathrm{pp}(x,y)\) : « x est plus petit que y » ; \(\mathrm{proche}(x,y)\) : « x est plus proche du soleil que y » ; constante N (Neptune). Formalise :
+a) Il existe une planète plus petite que toutes les autres.
+b) Toute planète a une planète plus proche du soleil qu'elle.
+c) Certaines planètes sont plus petites que Neptune, d'autres pas.
+d) Il n'y a pas de planète qui soit plus grande qu'une autre tout en étant plus proche du soleil qu'elle.
+## sol3
+a) « Les autres » impose \(y\neq x\) : \(\exists x\,.\,(\mathrm{planete}(x)\wedge\forall y\,.\,((\mathrm{planete}(y)\wedge y\neq x)\Rightarrow\mathrm{pp}(x,y)))\).
+b) \(\forall x\,.\,(\mathrm{planete}(x)\Rightarrow\exists y\,.\,(\mathrm{planete}(y)\wedge\mathrm{proche}(y,x)))\). Cette formule est fausse dans la réalité : rien n'est plus proche du soleil que Mercure. Mais une traduction peut très bien être fausse.
+c) Deux affirmations existentielles reliées par « et » : \((\exists x\,.\,(\mathrm{planete}(x)\wedge\mathrm{pp}(x,N)))\wedge(\exists y\,.\,(\mathrm{planete}(y)\wedge\neg\mathrm{pp}(y,N)))\).
+d) « x plus grande que y » s'écrit \(\mathrm{pp}(y,x)\) : \(\neg\exists x\,.\,\exists y\,.\,(\mathrm{planete}(x)\wedge\mathrm{planete}(y)\wedge\mathrm{pp}(y,x)\wedge\mathrm{proche}(x,y))\).
+## cartes
+Peut-on échanger \(\forall x\) et \(\forall y\) ? :: Oui : \(\forall x\,.\,\forall y\,.\,P\approx\forall y\,.\,\forall x\,.\,P\), et de même pour deux \(\exists\).
+Peut-on échanger \(\forall x\) et \(\exists y\) ? :: Non, jamais : \(\forall x\,.\,\exists y\) et \(\exists y\,.\,\forall x\) n'ont pas le même sens.
+Laquelle entraîne l'autre : \(\exists y\,.\,\forall x\,.\,P(x,y)\) ou \(\forall x\,.\,\exists y\,.\,P(x,y)\) ? :: \(\exists y\,.\,\forall x\,.\,P(x,y)\) entraîne \(\forall x\,.\,\exists y\,.\,P(x,y)\) ; la réciproque est fausse.
+Dans \(\forall x\,.\,\exists y\,.\,P(x,y)\), de quoi dépend y ? :: De x : on peut le voir comme une fonction \(y=f(x)\).
+Dans \(\mathbb N\), \(\exists y\,.\,\forall x\,.\,x<y\) est-elle vraie ? :: Non : avec \(x=y\), on aurait \(y<y\).
+## pieges
+- Intervertir \(\forall\) et \(\exists\) en recopiant une définition (limite, continuité) : le sens change complètement.
+- Croire que \(\forall x\,.\,\exists y\) impose le même y pour tous les x.
+- Oublier \(y\neq x\) dans « plus petite que toutes les autres » : sans lui, x devrait être plus petite qu'elle-même.
+- Lire les quantificateurs dans le désordre : on les lit de gauche à droite.
+@Q
+? « Toute personne aime quelqu'un » se traduit par…
++ \(\forall x\,.\,\exists y\,.\,\mathrm{aime}(x,y)\)
+- \(\exists y\,.\,\forall x\,.\,\mathrm{aime}(x,y)\)
+- \(\exists x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+- \(\forall x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+= Chacun a quelqu'un qu'il aime, qui peut changer d'une personne à l'autre : \(\forall\) puis \(\exists\).
+@Q
+? « Quelqu'un est aimé de tous » se traduit par…
++ \(\exists y\,.\,\forall x\,.\,\mathrm{aime}(x,y)\)
+- \(\forall x\,.\,\exists y\,.\,\mathrm{aime}(x,y)\)
+- \(\forall y\,.\,\exists x\,.\,\mathrm{aime}(x,y)\)
+- \(\exists x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+= Un même y est aimé par tous les x. La dernière dit « quelqu'un aime tout le monde ».
+@Q
+? Dans \(\mathbb Z\), la formule \(\forall x\,.\,\exists y\,.\,x+y=0\) est…
++ vraie : \(y=-x\) convient
+- fausse : aucun y ne convient pour tous les x
+- vraie : \(y=0\) convient pour tous les x
+- fausse : x = 0 est un contre-exemple
+= Le témoin y dépend de x. Il n'existe pas de y commun à tous les x, mais la formule ne le demande pas.
+@Q
+? Quel échange de quantificateurs est toujours permis ?
++ \(\exists x\,.\,\exists y\,.\,P\approx\exists y\,.\,\exists x\,.\,P\)
+- \(\forall x\,.\,\exists y\,.\,P\approx\exists y\,.\,\forall x\,.\,P\)
+- \(\exists x\,.\,\forall y\,.\,P\approx\forall y\,.\,\exists x\,.\,P\)
+- aucun échange n'est permis
+= Deux quantificateurs de même sorte s'échangent ; \(\forall\) et \(\exists\) jamais.
+@Q
+? On sait que \(\exists y\,.\,\forall x\,.\,P(x,y)\) est vraie. Alors…
++ \(\forall x\,.\,\exists y\,.\,P(x,y)\) est vraie
+- \(\forall x\,.\,\exists y\,.\,P(x,y)\) peut être fausse
+- \(\forall y\,.\,\forall x\,.\,P(x,y)\) est vraie
+- \(\exists y\,.\,\forall x\,.\,\neg P(x,y)\) est vraie
+= Le y qui convient pour tous les x sert de témoin pour chaque x.
+
+@CH M3C3 | Raisonner avec les quantificateurs
+## source
+Suit le chapitre 13 du cours officiel de logique (planches « Partie 2 »), section IV : tautologies et conséquences (IV.1), simplification des formules quantifiées (IV.2) et substitutions (IV.3).
+## intro
+Nier une phrase quantifiée, savoir quand un quantificateur traverse un « et » ou un « ou », remplacer une variable sans erreur : ce sont les gestes de base de tout raisonnement mathématique.
+## lien
+LG4
+
+@N Nier une formule quantifiée
+## simple
+Pour nier « tous les étudiants sont présents », on ne dit pas « aucun n'est présent », mais « au moins un étudiant est absent ». En général, on échange \(\forall\) et \(\exists\), puis on nie ce qui suit. On recommence à chaque quantificateur rencontré. Quand la négation arrive sur la partie sans quantificateur, on applique les règles du module 2 : De Morgan, et \(\neg(P\Rightarrow Q)\approx P\wedge\neg Q\).
+## rigueur
+**Section IV.2.** De la définition de la valeur de vérité, on déduit :
+\[\neg(\forall x\,.\,p(x))\approx\exists x\,.\,\neg p(x)\]
+\[\neg(\exists x\,.\,p(x))\approx\forall x\,.\,\neg p(x)\]
+
+**Rappels du module 2**
+- \(\neg(P\wedge Q)\approx\neg P\vee\neg Q\) et \(\neg(P\vee Q)\approx\neg P\wedge\neg Q\).
+- \(\neg(P\Rightarrow Q)\approx P\wedge\neg Q\) et \(\neg\neg P\approx P\).
+- \(\neg(x<a)\) s'écrit \(x\ge a\) ; \(\neg(x=a)\) s'écrit \(x\neq a\).
+
+**Méthode.** On fait entrer la négation de gauche à droite. Chaque quantificateur traversé change de sorte. La négation finit sur la partie sans quantificateur, qu'on simplifie.
+
+**Schémas à connaître**
+- \(\neg\forall x\,.\,(A(x)\Rightarrow B(x))\approx\exists x\,.\,(A(x)\wedge\neg B(x))\).
+- \(\neg\exists x\,.\,(A(x)\wedge B(x))\approx\forall x\,.\,(A(x)\Rightarrow\neg B(x))\).
+
+**Quantificateurs bornés.** \(\forall\varepsilon>0\,.\,P\) abrège \(\forall\varepsilon\,.\,(\varepsilon>0\Rightarrow P)\), et \(\exists\varepsilon>0\,.\,P\) abrège \(\exists\varepsilon\,.\,(\varepsilon>0\wedge P)\). En niant, la condition \(\varepsilon>0\) reste telle quelle : \(\neg(\forall\varepsilon>0\,.\,P)\approx\exists\varepsilon>0\,.\,\neg P\).
+## ex1
+**D'après l'exercice 13.11 du cours** (connecteurs fixés par moi, car le PDF est illisible).
+1. \(\neg\forall x\,.\,(p(x)\wedge q(x))\approx\exists x\,.\,\neg(p(x)\wedge q(x))\approx\exists x\,.\,(\neg p(x)\vee\neg q(x))\).
+2. \(\neg\exists x\,.\,(p(x)\vee q(x))\approx\forall x\,.\,(\neg p(x)\wedge\neg q(x))\).
+3. \(\neg\forall x\,.\,(p(x)\Rightarrow q(x))\approx\exists x\,.\,(p(x)\wedge\neg q(x))\).
+4. Avec deux quantificateurs, on avance d'un cran à la fois :
+- \(\neg\exists x\,.\,\forall y\,.\,(q(x,y)\Rightarrow(p(x,y)\wedge r(x,y)))\)
+- \(\approx\forall x\,.\,\neg\forall y\,.\,(q(x,y)\Rightarrow(p(x,y)\wedge r(x,y)))\)
+- \(\approx\forall x\,.\,\exists y\,.\,\neg(q(x,y)\Rightarrow(p(x,y)\wedge r(x,y)))\)
+- \(\approx\forall x\,.\,\exists y\,.\,(q(x,y)\wedge(\neg p(x,y)\vee\neg r(x,y)))\).
+## ex2
+**Négations en analyse.**
+1. « f est majorée sur \(\mathbb R\) » : \(\exists M\,.\,\forall x\,.\,f(x)\le M\). Négation : \(\forall M\,.\,\exists x\,.\,f(x)>M\). En français : « f n'est pas majorée » signifie que, pour tout M, f dépasse M quelque part.
+2. « La suite \((u_n)\) tend vers 0 » : \(\forall\varepsilon>0\,.\,\exists N\,.\,\forall n\,.\,(n\ge N\Rightarrow|u_n|<\varepsilon)\).
+- On échange les trois quantificateurs, et la condition \(\varepsilon>0\) reste.
+- \(\neg(A\Rightarrow B)\) devient \(A\wedge\neg B\), et \(\neg(|u_n|<\varepsilon)\) devient \(|u_n|\ge\varepsilon\).
+- Négation : \(\exists\varepsilon>0\,.\,\forall N\,.\,\exists n\,.\,(n\ge N\wedge|u_n|\ge\varepsilon)\). En français : il existe un écart \(\varepsilon\) que la suite dépasse infiniment souvent.
+## exo1
+Écris la négation, en formule puis en français.
+a) « Tous les étudiants ont validé » (U = les étudiants, \(v(x)\)).
+b) « Il existe un étudiant qui a eu 20 » (U = les étudiants, \(n(x)\)).
+c) \(\forall x\,.\,x>2\)
+d) \(\exists x\,.\,(\mathrm{pair}(x)\wedge\mathrm{premier}(x))\)
+## sol1
+a) \(\exists x\,.\,\neg v(x)\) : « au moins un étudiant n'a pas validé ».
+b) \(\forall x\,.\,\neg n(x)\) : « aucun étudiant n'a eu 20 ».
+c) \(\exists x\,.\,x\le 2\) : « il existe un x inférieur ou égal à 2 ».
+d) \(\forall x\,.\,(\neg\mathrm{pair}(x)\vee\neg\mathrm{premier}(x))\), c'est-à-dire \(\forall x\,.\,(\mathrm{pair}(x)\Rightarrow\neg\mathrm{premier}(x))\) : « aucun nombre n'est à la fois pair et premier ». Dans \(\mathbb N\), cette négation est fausse (2 est pair et premier), donc la formule de départ est vraie.
+## exo2
+D'après l'exercice 13.12 du cours (connecteurs fixés par moi). Écris la négation de chaque formule, sans laisser de \(\neg\) devant un quantificateur ou une parenthèse.
+a) \(\forall x\,.\,\exists y\,.\,(p(x,y)\Rightarrow q(x,y))\)
+b) \(\exists x\,.\,((\forall y\,.\,p(x,y))\wedge q(x))\)
+c) \(\forall x\,.\,((\exists y\,.\,p(x,y))\Rightarrow(\exists z\,.\,q(z)))\)
+d) \(\exists x\,.\,(r(x)\wedge\forall y\,.\,p(x,y))\)
+## sol2
+a) \(\exists x\,.\,\forall y\,.\,(p(x,y)\wedge\neg q(x,y))\).
+b) \(\forall x\,.\,\neg((\forall y\,.\,p(x,y))\wedge q(x))\approx\forall x\,.\,((\exists y\,.\,\neg p(x,y))\vee\neg q(x))\).
+c) On nie l'implication \(A\Rightarrow B\) en \(A\wedge\neg B\) : \(\exists x\,.\,((\exists y\,.\,p(x,y))\wedge(\forall z\,.\,\neg q(z)))\).
+d) \(\forall x\,.\,(\neg r(x)\vee\exists y\,.\,\neg p(x,y))\), qu'on peut aussi écrire \(\forall x\,.\,(r(x)\Rightarrow\exists y\,.\,\neg p(x,y))\).
+## exo3
+« f est continue en a » s'écrit :
+\(\forall\varepsilon>0\,.\,\exists\eta>0\,.\,\forall x\,.\,(|x-a|<\eta\Rightarrow|f(x)-f(a)|<\varepsilon)\)
+a) Écris la négation, puis traduis-la en français.
+b) Utilise-la pour montrer que \(f(x)=1\) si \(x\ge 0\) et \(f(x)=0\) si \(x<0\) n'est pas continue en 0.
+## sol3
+a) \(\exists\varepsilon>0\,.\,\forall\eta>0\,.\,\exists x\,.\,(|x-a|<\eta\wedge|f(x)-f(a)|\ge\varepsilon)\). En français : il existe un écart \(\varepsilon\) tel que, aussi près de a qu'on se place, on trouve un x dont l'image est à distance au moins \(\varepsilon\) de f(a).
+b) On prend \(\varepsilon=\frac12\) (le témoin de \(\exists\varepsilon\)). Soit \(\eta>0\) quelconque. Le choix \(x=-\frac{\eta}{2}\) vérifie \(|x-0|=\frac{\eta}{2}<\eta\), et \(|f(x)-f(0)|=|0-1|=1\ge\frac12\). La négation est vraie : f n'est pas continue en 0.
+## cartes
+Négation de \(\forall x\,.\,p(x)\) ? :: \(\exists x\,.\,\neg p(x)\).
+Négation de \(\exists x\,.\,p(x)\) ? :: \(\forall x\,.\,\neg p(x)\).
+Négation de \(\forall x\,.\,(A(x)\Rightarrow B(x))\) ? :: \(\exists x\,.\,(A(x)\wedge\neg B(x))\).
+Négation de \(\exists M\,.\,\forall x\,.\,f(x)\le M\) ? :: \(\forall M\,.\,\exists x\,.\,f(x)>M\) : f n'est pas majorée.
+Que devient « \(\forall\varepsilon>0\) » dans une négation ? :: « \(\exists\varepsilon>0\) » : seule la sorte du quantificateur change, la condition \(\varepsilon>0\) reste.
+## pieges
+- Nier « tous » par « aucun » : la négation de « tous sont présents » est « au moins un est absent ».
+- Oublier de changer un des quantificateurs : chaque quantificateur traversé change de sorte.
+- Nier la condition d'un quantificateur borné : la négation de \(\forall\varepsilon>0\,.\,P\) est \(\exists\varepsilon>0\,.\,\neg P\), pas \(\exists\varepsilon\le 0\).
+- Nier \(P\Rightarrow Q\) en \(\neg P\Rightarrow\neg Q\) : la bonne négation est \(P\wedge\neg Q\).
+- Nier \(x<2\) en \(x>2\) : c'est \(x\ge 2\).
+@Q
+? Quelle est la négation de \(\forall x\,.\,(p(x)\Rightarrow q(x))\) ?
++ \(\exists x\,.\,(p(x)\wedge\neg q(x))\)
+- \(\forall x\,.\,(p(x)\Rightarrow\neg q(x))\)
+- \(\exists x\,.\,(\neg p(x)\Rightarrow\neg q(x))\)
+- \(\forall x\,.\,(\neg p(x)\wedge q(x))\)
+= On change \(\forall\) en \(\exists\), puis \(\neg(P\Rightarrow Q)\approx P\wedge\neg Q\).
+@Q
+? Quelle est la négation de « Tous les étudiants sont présents » ?
++ Au moins un étudiant est absent
+- Aucun étudiant n'est présent
+- Tous les étudiants sont absents
+- Au moins un étudiant est présent
+= \(\neg\forall x\,.\,p(x)\approx\exists x\,.\,\neg p(x)\). « Aucun n'est présent » est beaucoup plus fort.
+@Q
+? Quelle est la négation de \(\exists x\,.\,\forall y\,.\,R(x,y)\) ?
++ \(\forall x\,.\,\exists y\,.\,\neg R(x,y)\)
+- \(\exists x\,.\,\forall y\,.\,\neg R(x,y)\)
+- \(\forall x\,.\,\forall y\,.\,\neg R(x,y)\)
+- \(\exists y\,.\,\forall x\,.\,\neg R(x,y)\)
+= Les deux quantificateurs changent de sorte, dans le même ordre, et la négation arrive sur R.
+@Q
+? Quelle est la négation de \(\forall\varepsilon>0\,.\,\exists N\,.\,P(\varepsilon,N)\) ?
++ \(\exists\varepsilon>0\,.\,\forall N\,.\,\neg P(\varepsilon,N)\)
+- \(\exists\varepsilon\le 0\,.\,\forall N\,.\,\neg P(\varepsilon,N)\)
+- \(\forall\varepsilon\le 0\,.\,\exists N\,.\,\neg P(\varepsilon,N)\)
+- \(\exists\varepsilon>0\,.\,\exists N\,.\,\neg P(\varepsilon,N)\)
+= La condition \(\varepsilon>0\) reste ; seuls les quantificateurs changent.
+@Q
+? Quelle est la négation de \(\exists x\,.\,(\mathrm{pair}(x)\wedge x>10)\) ?
++ \(\forall x\,.\,(\mathrm{pair}(x)\Rightarrow x\le 10)\)
+- \(\forall x\,.\,(\mathrm{pair}(x)\wedge x\le 10)\)
+- \(\exists x\,.\,(\neg\mathrm{pair}(x)\wedge x\le 10)\)
+- \(\forall x\,.\,(\neg\mathrm{pair}(x)\wedge x<10)\)
+= \(\neg(A\wedge B)\approx\neg A\vee\neg B\approx A\Rightarrow\neg B\), et \(\neg(x>10)\) s'écrit \(x\le 10\).
+
+@N Distribution des quantificateurs et tautologies
+## simple
+\(\forall\) traverse le « et » : « tout le monde est grand et brun » revient à « tout le monde est grand, et tout le monde est brun ». \(\exists\) traverse le « ou ». Mais \(\forall\) ne traverse pas le « ou » : dans \(\mathbb N\), tout nombre est pair ou impair, alors qu'il est faux que tous les nombres soient pairs ou que tous soient impairs. De même, \(\exists\) ne traverse pas le « et ». Une formule est une tautologie si elle est vraie dans tous les univers, pour tous les prédicats possibles.
+## rigueur
+**Définition 13.8.** Soient P et Q des formules du calcul des prédicats.
+- \(\models P\) (P est une tautologie) : P est vraie pour tous les univers, tous les prédicats qui interviennent et toutes les valeurs des variables.
+- \(\{P\}\models Q\) (Q est conséquence de P) : dans les mêmes conditions, Q est vraie chaque fois que P l'est.
+- \(P\approx Q\) (P et Q sont équivalentes) : \(\{P\}\models Q\) et \(\{Q\}\models P\).
+
+**Propriété 13.1 (réduction de portée).** Pour des prédicats unaires p et q :
+- \(\forall x\,.\,(p(x)\wedge q(x))\approx(\forall x\,.\,p(x))\wedge(\forall y\,.\,q(y))\)
+- \(\exists x\,.\,(p(x)\vee q(x))\approx(\exists x\,.\,p(x))\vee(\exists y\,.\,q(y))\)
+
+**Dans un seul sens**
+- \((\forall x\,.\,p(x))\vee(\forall x\,.\,q(x))\models\forall x\,.\,(p(x)\vee q(x))\), mais pas la réciproque.
+- \(\exists x\,.\,(p(x)\wedge q(x))\models(\exists x\,.\,p(x))\wedge(\exists x\,.\,q(x))\), mais pas la réciproque.
+
+**Démontrer et réfuter.** Pour prouver \(\models P\), on raisonne sur un univers et des prédicats quelconques. Pour réfuter, un seul contre-exemple suffit : un univers et des prédicats où P est fausse.
+## ex1
+**Exercice 13.13 du cours.** U = \(\mathbb N\).
+1. On cherche un cas où \(\forall x\,.\,(p(x)\vee q(x))\) est vraie sans que \((\forall x\,.\,p(x))\vee(\forall x\,.\,q(x))\) le soit. On prend \(p=\mathrm{pair}\) et \(q=\mathrm{impair}\).
+- Tout entier est pair ou impair : la première formule est **vraie**.
+- 1 n'est pas pair, donc \(\forall x\,.\,\mathrm{pair}(x)\) est fausse. 0 n'est pas impair, donc \(\forall x\,.\,\mathrm{impair}(x)\) est fausse. La seconde formule est **fausse**.
+2. On cherche un cas où \((\exists x\,.\,p(x))\wedge(\exists x\,.\,q(x))\) est vraie sans que \(\exists x\,.\,(p(x)\wedge q(x))\) le soit. Mêmes prédicats.
+- 0 est pair et 1 est impair : la première est **vraie**.
+- Aucun entier n'est à la fois pair et impair : la seconde est **fausse**.
+## ex2
+**D'après l'exercice 13.10 du cours** (lecture la plus probable : symboles illisibles dans le PDF). Montrons \(\models(\forall x\,.\,p(x,x))\Rightarrow(\forall x\,.\,\exists y\,.\,p(x,y))\).
+1. On prend un univers U et un prédicat p quelconques, et on suppose \(\forall x\,.\,p(x,x)\) vraie.
+2. Soit x un élément quelconque de U. Avec \(y=x\), \(p(x,y)=p(x,x)\) est vraie, donc \(\exists y\,.\,p(x,y)\) est vraie.
+3. Comme x est quelconque, \(\forall x\,.\,\exists y\,.\,p(x,y)\) est vraie. L'implication est vraie dans tous les cas : c'est une tautologie.
+4. La réciproque n'en est pas une. Avec \(U=\{0,1\}\) et \(p(x,y)\) : « \(x\neq y\) », \(\forall x\,.\,\exists y\,.\,x\neq y\) est vraie (0 a 1, et 1 a 0), mais \(\forall x\,.\,x\neq x\) est fausse.
+## exo1
+U = \(\mathbb N\). Vrai ou faux ? Quand c'est faux, donne un contre-exemple.
+a) \(\forall x\,.\,(x\ge 0\wedge x+1>x)\)
+b) \((\forall x\,.\,\mathrm{pair}(x))\vee(\forall x\,.\,\mathrm{impair}(x))\)
+c) \(\exists x\,.\,(x>5\wedge x<3)\)
+d) \((\exists x\,.\,x>5)\wedge(\exists x\,.\,x<3)\)
+## sol1
+a) **Vrai** : c'est \((\forall x\,.\,x\ge 0)\wedge(\forall x\,.\,x+1>x)\), et les deux sont vraies dans \(\mathbb N\).
+b) **Faux** : 1 n'est pas pair et 0 n'est pas impair, donc les deux membres sont faux.
+c) **Faux** : aucun entier n'est à la fois plus grand que 5 et plus petit que 3.
+d) **Vrai** : 6 > 5 et 0 < 3.
+c) est fausse et d) est vraie : \(\exists\) ne se distribue pas sur \(\wedge\).
+## exo2
+Les deux formules sont-elles équivalentes ? Justifie par la propriété 13.1 ou par un contre-exemple.
+a) \(\exists x\,.\,(p(x)\vee q(x))\) et \((\exists x\,.\,p(x))\vee(\exists x\,.\,q(x))\)
+b) \(\exists x\,.\,(p(x)\wedge q(x))\) et \((\exists x\,.\,p(x))\wedge(\exists x\,.\,q(x))\)
+c) \(\forall x\,.\,(p(x)\Rightarrow q(x))\) et \((\forall x\,.\,p(x))\Rightarrow(\forall x\,.\,q(x))\)
+d) Exercice 13.5, question 2 (lu avec \(\forall\) et \(\wedge\)) : \((\forall x\,.\,\mathrm{aime}(x,c))\wedge(\forall x\,.\,\mathrm{aime}(c,x))\) et \(\forall x\,.\,(\mathrm{aime}(x,c)\wedge\mathrm{aime}(c,x))\), où c désigne Caroline.
+## sol2
+a) **Équivalentes** : c'est la propriété 13.1.
+b) **Non.** Dans \(\mathbb N\) avec pair et impair, la seconde est vraie et la première est fausse (exercice 13.13). On a seulement : la première entraîne la seconde.
+c) **Non.** Dans \(\mathbb N\) avec \(p=\mathrm{pair}\) et \(q=\mathrm{impair}\) : \(\forall x\,.\,\mathrm{pair}(x)\) est fausse, donc la seconde formule est vraie (prémisse fausse). Mais la première est fausse : 0 est pair sans être impair.
+d) **Équivalentes** : c'est la propriété 13.1 avec \(p(x)=\mathrm{aime}(x,c)\) et \(q(x)=\mathrm{aime}(c,x)\). Les deux disent : tout le monde aime Caroline, et Caroline aime tout le monde.
+## exo3
+a) Démontre que \(\models(\exists x\,.\,\forall y\,.\,p(x,y))\Rightarrow(\forall y\,.\,\exists x\,.\,p(x,y))\).
+b) Montre par un contre-exemple que la réciproque n'est pas une tautologie.
+## sol3
+a) On prend U et p quelconques, et on suppose \(\exists x\,.\,\forall y\,.\,p(x,y)\) vraie : il existe \(a\in U\) tel que \(p(a,y)\) est vraie pour tout y. Soit y quelconque : \(p(a,y)\) est vraie, donc \(\exists x\,.\,p(x,y)\) est vraie, avec le témoin \(x=a\). Comme y est quelconque, \(\forall y\,.\,\exists x\,.\,p(x,y)\) est vraie.
+b) U = \(\mathbb N\) et \(p(x,y)\) : \(x>y\). \(\forall y\,.\,\exists x\,.\,x>y\) est vraie (\(x=y+1\)). Mais \(\exists x\,.\,\forall y\,.\,x>y\) est fausse : pour tout x, le choix \(y=x\) donne \(x>x\), qui est faux.
+## cartes
+Sur quel connecteur \(\forall\) se distribue-t-il ? :: Sur \(\wedge\) : \(\forall x\,.\,(p(x)\wedge q(x))\approx(\forall x\,.\,p(x))\wedge(\forall x\,.\,q(x))\).
+Sur quel connecteur \(\exists\) se distribue-t-il ? :: Sur \(\vee\) : \(\exists x\,.\,(p(x)\vee q(x))\approx(\exists x\,.\,p(x))\vee(\exists x\,.\,q(x))\).
+Contre-exemple : \(\forall\) ne se distribue pas sur \(\vee\) ? :: Dans \(\mathbb N\), \(\forall x\,.\,(\mathrm{pair}(x)\vee\mathrm{impair}(x))\) est vraie, mais \((\forall x\,.\,\mathrm{pair}(x))\vee(\forall x\,.\,\mathrm{impair}(x))\) est fausse.
+Quand écrit-on \(\models P\) en calcul des prédicats ? :: Quand P est vraie pour tout univers, tous les prédicats et toutes les valeurs des variables.
+Quand a-t-on \(P\approx Q\) ? :: Quand \(\{P\}\models Q\) et \(\{Q\}\models P\).
+## pieges
+- Distribuer \(\forall\) sur \(\vee\), ou \(\exists\) sur \(\wedge\).
+- Croire qu'une formule vraie dans \(\mathbb N\) est une tautologie : il faut qu'elle soit vraie dans tous les univers, avec tous les prédicats.
+- « Prouver » une tautologie sur un seul exemple : un exemple ne prouve rien, un contre-exemple réfute.
+- Oublier que \(\models\) n'a qu'un sens : \((\forall x\,.\,p(x))\vee(\forall x\,.\,q(x))\models\forall x\,.\,(p(x)\vee q(x))\), mais pas l'inverse.
+@Q
+? Laquelle de ces équivalences est correcte ?
++ \(\forall x\,.\,(p(x)\wedge q(x))\approx(\forall x\,.\,p(x))\wedge(\forall x\,.\,q(x))\)
+- \(\forall x\,.\,(p(x)\vee q(x))\approx(\forall x\,.\,p(x))\vee(\forall x\,.\,q(x))\)
+- \(\exists x\,.\,(p(x)\wedge q(x))\approx(\exists x\,.\,p(x))\wedge(\exists x\,.\,q(x))\)
+- \(\forall x\,.\,(p(x)\Rightarrow q(x))\approx(\forall x\,.\,p(x))\Rightarrow(\forall x\,.\,q(x))\)
+= C'est la propriété 13.1. Les trois autres ne marchent que dans un sens ; contre-exemple dans \(\mathbb N\) avec pair et impair.
+@Q
+? Dans \(\mathbb N\), \((\exists x\,.\,\mathrm{pair}(x))\wedge(\exists x\,.\,\mathrm{impair}(x))\) est vraie. Que vaut \(\exists x\,.\,(\mathrm{pair}(x)\wedge\mathrm{impair}(x))\) ?
++ Elle est fausse
+- Elle est vraie
+- Elle est vraie, par la propriété 13.1
+- On ne peut pas savoir
+= Aucun entier n'est à la fois pair et impair. \(\exists\) ne se distribue pas sur \(\wedge\).
+@Q
+? Laquelle est une tautologie (l'univers n'étant jamais vide) ?
++ \((\forall x\,.\,p(x))\Rightarrow(\exists x\,.\,p(x))\)
+- \((\exists x\,.\,p(x))\Rightarrow(\forall x\,.\,p(x))\)
+- \((\forall x\,.\,\exists y\,.\,p(x,y))\Rightarrow(\exists y\,.\,\forall x\,.\,p(x,y))\)
+- \(\exists x\,.\,p(x)\)
+= Si p est vraie partout, elle est vraie pour au moins un élément. Les trois autres sont fausses dans \(\mathbb N\) avec un prédicat bien choisi.
+@Q
+? Pour montrer qu'une formule n'est pas une tautologie, il suffit…
++ d'un univers et de prédicats où elle est fausse
+- d'un univers où elle est vraie
+- de vérifier qu'elle est vraie dans \(\mathbb N\)
+- de montrer qu'elle contient \(\exists\)
+= Une tautologie doit être vraie dans tous les cas : un seul contre-exemple la réfute.
+@Q
+? Que signifie \(\{P\}\models Q\) ?
++ Chaque fois que P est vraie, Q est vraie
+- P et Q ont toujours la même valeur
+- Q est vraie chaque fois que P est fausse
+- P est vraie chaque fois que Q est vraie
+= C'est la conséquence logique (définition 13.8). La 2e décrit l'équivalence, la 4e la conséquence dans l'autre sens.
+
+@N Substitution d'un terme
+## simple
+Substituer, c'est remplacer une variable par un terme, comme on remplace x par 3 dans x + 1. On ne remplace que les occurrences libres de x. Le danger : si le terme contient une variable que la formule quantifie, cette variable se fait « capturer », et le sens change complètement. Dans ce cas, on renomme d'abord les variables liées de la formule, puis on remplace.
+## rigueur
+**Section IV.3.** Si t est un terme et \(\varphi\) une formule, \(\varphi(t/x)\) désigne le résultat du remplacement de toutes les occurrences **libres** de x par t dans \(\varphi\).
+
+**Condition.** Si aucune variable libre de t ne devient liée après le remplacement, alors \(\varphi(t/x)\) est une conséquence logique de \(\varphi\) (lue comme vraie pour toute valeur de x). On dit alors que t est substituable à x dans \(\varphi\).
+
+**Sinon.** On renomme les variables liées de \(\varphi\) avec des noms frais, absents de t, puis on substitue. Le cours souligne qu'oublier cette condition est une cause fréquente d'erreurs de raisonnement.
+
+**Exemple du cours.** \(\varphi=\forall y\,.\,y\le x\) dit « x est le plus grand élément ».
+- Si t ne contient pas y, \(\varphi(t/x)=\forall y\,.\,y\le t\) dit « t est le plus grand ».
+- Avec \(t=y\), le remplacement naïf donne \(\forall y\,.\,y\le y\) : y a été capturé, et la formule ne dit plus du tout que y est maximal.
+## ex1
+**Le maximum, en détail.** \(\varphi=\forall y\,.\,y\le x\) sur un univers ordonné.
+1. \(\varphi(a/x)=\forall y\,.\,y\le a\) : « a est le plus grand élément ». Correct, car a ne contient pas y.
+2. \(\varphi(y/x)\) faite naïvement donne \(\forall y\,.\,y\le y\), toujours vraie. Le y qui remplace x a été capturé par \(\forall y\).
+3. Correction : on renomme d'abord la variable liée, \(\varphi\approx\forall z\,.\,z\le x\), puis on remplace : \(\forall z\,.\,z\le y\). Cette fois, la formule dit bien « y est le plus grand élément ».
+## ex2
+**D'après l'exercice 13.15 du cours** (connecteurs fixés par moi). Langage \(\{a,f^2,R^2,S^1\}\).
+1. \(\varphi_1=R(x,y)\wedge\forall y\,.\,S(y)\), avec \(t_1=f(x,y)\). L'unique occurrence libre de x est dans \(R(x,y)\), hors de la portée de \(\forall y\). Pas de capture : \(\varphi_1(t_1/x)=R(f(x,y),y)\wedge\forall y\,.\,S(y)\).
+2. \(\varphi_2=(\forall y\,.\,R(y,a))\Rightarrow(\exists y\,.\,R(x,y))\).
+- Avec \(t_3=a\) : pas de variable, donc pas de capture. \(\varphi_2(a/x)=(\forall y\,.\,R(y,a))\Rightarrow(\exists y\,.\,R(a,y))\).
+- Avec \(t_1=f(x,y)\) : le x libre est dans la portée de \(\exists y\), et \(t_1\) contient y. Il y aurait capture. On renomme : \((\forall y\,.\,R(y,a))\Rightarrow(\exists z\,.\,R(x,z))\), puis \(\varphi_2(t_1/x)=(\forall y\,.\,R(y,a))\Rightarrow(\exists z\,.\,R(f(x,y),z))\).
+3. \(\varphi_3=(\forall x\,.\,\exists z\,.\,R(x,z))\Rightarrow(\exists x\,.\,\forall y\,.\,R(y,x))\) : x n'a aucune occurrence libre. Pour tout terme t, \(\varphi_3(t/x)=\varphi_3\).
+## exo1
+Soit \(\varphi=P(x)\wedge\exists y\,.\,R(x,y)\). Calcule :
+a) \(\varphi(a/x)\)
+b) \(\varphi(f(z)/x)\)
+c) \(\varphi(x/y)\)
+d) \(\varphi(f(y)/x)\), en faisant attention.
+## sol1
+a) \(P(a)\wedge\exists y\,.\,R(a,y)\).
+b) \(P(f(z))\wedge\exists y\,.\,R(f(z),y)\) : z n'est quantifié nulle part, pas de capture.
+c) y n'a aucune occurrence libre dans \(\varphi\) : \(\varphi(x/y)=\varphi\).
+d) Le y de \(f(y)\) serait capturé par \(\exists y\). On renomme : \(P(x)\wedge\exists u\,.\,R(x,u)\), puis \(\varphi(f(y)/x)=P(f(y))\wedge\exists u\,.\,R(f(y),u)\).
+## exo2
+Soit \(\varphi=\forall x\,.\,(P(x)\Rightarrow Q(x,y))\). Calcule :
+a) \(\varphi(a/x)\)
+b) \(\varphi(a/y)\)
+c) \(\varphi(f(x)/y)\), en renommant si nécessaire.
+## sol2
+a) x n'est pas libre dans \(\varphi\) : \(\varphi(a/x)=\varphi\).
+b) \(\forall x\,.\,(P(x)\Rightarrow Q(x,a))\).
+c) Le x de \(f(x)\) serait capturé par \(\forall x\). On renomme la variable liée : \(\forall z\,.\,(P(z)\Rightarrow Q(z,y))\), puis on remplace : \(\forall z\,.\,(P(z)\Rightarrow Q(z,f(x)))\).
+## exo3
+Pourquoi la capture est grave. U = \(\mathbb N\) et \(\varphi=\exists y\,.\,x<y\).
+a) \(\varphi\) est-elle vraie pour toute valeur de x ?
+b) Fais naïvement le remplacement de x par y, sans renommer. Quelle est la valeur obtenue ?
+c) Fais la substitution correcte et donne sa valeur.
+## sol3
+a) **Oui** : pour tout x, le témoin \(y=x+1\) convient.
+b) On obtient \(\exists y\,.\,y<y\), qui est **fausse** : aucun nombre n'est plus petit que lui-même. On est passé d'une formule toujours vraie à une formule fausse : le résultat n'est pas une conséquence de \(\varphi\).
+c) On renomme : \(\varphi\approx\exists z\,.\,x<z\), puis \(\varphi(y/x)=\exists z\,.\,y<z\). Elle est **vraie** pour tout y (\(z=y+1\)), comme on l'attendait.
+## cartes
+Que signifie \(\varphi(t/x)\) ? :: La formule obtenue en remplaçant toutes les occurrences libres de x par le terme t.
+Quand t est-il substituable à x dans \(\varphi\) ? :: Quand aucune variable de t ne devient liée par un quantificateur de \(\varphi\) après le remplacement.
+Que faire si t n'est pas substituable ? :: Renommer les variables liées de \(\varphi\) avec des noms frais, puis substituer.
+\(\varphi=\forall y\,.\,y\le x\). Que donne le remplacement naïf de x par y ? :: \(\forall y\,.\,y\le y\) : toujours vraie, le sens « x est maximal » est perdu.
+Que vaut \(\varphi(t/x)\) si x n'a pas d'occurrence libre dans \(\varphi\) ? :: \(\varphi\) elle-même : il n'y a rien à remplacer.
+## pieges
+- Remplacer aussi les occurrences liées de x.
+- Oublier de vérifier si une variable du terme se fait capturer.
+- Renommer la variable libre au lieu de la variable liée.
+- Renommer avec une lettre déjà présente dans le terme ou dans la formule.
+@Q
+? Soit \(\varphi=P(x)\wedge\forall x\,.\,Q(x)\). Que vaut \(\varphi(a/x)\) ?
++ \(P(a)\wedge\forall x\,.\,Q(x)\)
+- \(P(a)\wedge\forall x\,.\,Q(a)\)
+- \(P(a)\wedge\forall a\,.\,Q(a)\)
+- \(P(x)\wedge\forall x\,.\,Q(x)\)
+= Seule l'occurrence libre de x, dans P(x), est remplacée. Celle de Q(x) est liée.
+@Q
+? Dans \(\varphi=\exists y\,.\,R(x,y)\), le terme \(f(y)\) est-il substituable à x ?
++ Non : y serait capturé par \(\exists y\)
+- Oui, toujours
+- Oui, car x est libre
+- Non, car un terme ne remplace jamais une variable
+= Le x libre est dans la portée de \(\exists y\), et f(y) contient y.
+@Q
+? Quelle est la substitution correcte de \(f(y)\) à x dans \(\exists y\,.\,R(x,y)\) ?
++ \(\exists z\,.\,R(f(y),z)\)
+- \(\exists y\,.\,R(f(y),y)\)
+- \(\exists y\,.\,R(f(z),y)\)
+- \(\exists z\,.\,R(f(z),z)\)
+= On renomme d'abord la variable liée y en z, puis on remplace x par f(y), sans toucher au terme.
+@Q
+? Soit \(\varphi=\forall x\,.\,P(x)\). Que vaut \(\varphi(b/x)\) ?
++ \(\forall x\,.\,P(x)\)
+- \(P(b)\)
+- \(\forall b\,.\,P(b)\)
+- \(\forall x\,.\,P(b)\)
+= x n'a aucune occurrence libre dans \(\varphi\) : il n'y a rien à remplacer.
+@Q
+? Pourquoi faut-il éviter la capture d'une variable ?
++ Sinon \(\varphi(t/x)\) peut changer de sens et ne plus être une conséquence de \(\varphi\)
+- Parce que la formule deviendrait trop longue
+- Parce qu'un terme ne peut pas contenir de variable
+- Pour que la formule reste sans quantificateur
+= Exemple : \(\exists y\,.\,x<y\) est toujours vraie dans \(\mathbb N\), mais le remplacement naïf donne \(\exists y\,.\,y<y\), fausse.
+
+@CH M3C4 | Raisonnement automatique : la méthode de résolution
+## source
+Suit le chapitre 14 du cours officiel de logique (planches « Partie 2 ») : cas propositionnel (section I), formes normales en logique des prédicats (section II) et résolution en logique des prédicats (section III).
+## intro
+Une seule règle, appliquée mécaniquement, suffit pour démontrer : c'est la méthode de résolution de Robinson, à la base du langage Prolog. On met d'abord les formules sous forme de clauses, puis on cherche la clause vide.
+## lien
+LG5
+
+@N Clauses et forme normale conjonctive (CNF)
+## simple
+Pour qu'un ordinateur raisonne, on met toutes les formules sous une forme standard : un grand « et » de petits « ou ». Chaque petit « ou » s'appelle une clause, par exemple \(A\vee\neg B\vee C\). On y arrive en trois étapes : on remplace \(\Rightarrow\) et \(\Leftrightarrow\), on pousse les négations jusqu'aux variables, puis on distribue le « ou » sur le « et ». On écrit enfin le résultat comme un ensemble de clauses.
+## rigueur
+**Définition 14.1 (forme clausale propositionnelle).**
+- Un littéral est une variable propositionnelle, éventuellement niée : \(A\) ou \(\neg A\).
+- Une clause est une disjonction de littéraux : \(A\vee B\vee\neg C\).
+- Une formule est en forme clausale (CNF) si c'est une conjonction de clauses. On la représente comme un ensemble de clauses.
+
+**Méthode**
+1. Réduire les connecteurs, pour ne garder que \(\wedge\), \(\vee\) et \(\neg\) : \(A\Rightarrow B\leadsto\neg A\vee B\) ; \(A\Leftrightarrow B\leadsto(\neg A\wedge\neg B)\vee(A\wedge B)\), ou directement \((\neg A\vee B)\wedge(A\vee\neg B)\), déjà en CNF.
+2. Pousser les négations jusqu'aux variables : De Morgan et \(\neg\neg A\leadsto A\).
+3. Distribuer chaque « ou » sur un « et » : \((A\wedge B)\vee C\leadsto(A\vee C)\wedge(B\vee C)\).
+4. Écrire les conjonctions de clauses comme un ensemble : \((B\vee D)\wedge(A\vee C\vee\neg D)\leadsto\{C_1=B\vee D,\ C_2=A\vee C\vee\neg D\}\).
+
+**Simplification.** Une clause qui contient à la fois A et \(\neg A\) est toujours vraie : on peut la supprimer.
+
+**Clause vide.** La clause sans littéral se note □. Elle est insatisfaisable : fausse dans toute interprétation.
+## ex1
+**D'après l'exercice 14.1 du cours** (connecteurs fixés par moi, car le PDF est illisible).
+1. \(P\Leftrightarrow Q\leadsto(\neg P\vee Q)\wedge(P\vee\neg Q)\). Ensemble : \(\{\neg P\vee Q,\ P\vee\neg Q\}\).
+2. \((P\vee Q)\Rightarrow R\) :
+- on supprime \(\Rightarrow\) : \(\neg(P\vee Q)\vee R\) ;
+- on pousse la négation : \((\neg P\wedge\neg Q)\vee R\) ;
+- on distribue : \((\neg P\vee R)\wedge(\neg Q\vee R)\).
+Ensemble : \(\{\neg P\vee R,\ \neg Q\vee R\}\).
+## ex2
+**Suite de l'exercice 14.1.**
+1. \((P\wedge Q)\vee(R\wedge S)\). On distribue en deux temps :
+- \(((P\wedge Q)\vee R)\wedge((P\wedge Q)\vee S)\) ;
+- \((P\vee R)\wedge(Q\vee R)\wedge(P\vee S)\wedge(Q\vee S)\).
+Quatre clauses : \(\{P\vee R,\ Q\vee R,\ P\vee S,\ Q\vee S\}\).
+2. \((P\Rightarrow Q)\wedge(Q\Rightarrow R)\wedge\neg R\leadsto(\neg P\vee Q)\wedge(\neg Q\vee R)\wedge\neg R\). Trois clauses : \(\{\neg P\vee Q,\ \neg Q\vee R,\ \neg R\}\). Une clause peut n'avoir qu'un seul littéral.
+## exo1
+Mets en CNF :
+a) \(P\Rightarrow(Q\vee R)\)
+b) \(\neg(P\vee Q)\)
+c) \(\neg(P\wedge\neg Q)\)
+## sol1
+a) \(\neg P\vee Q\vee R\) : une seule clause.
+b) De Morgan : \(\neg P\wedge\neg Q\). Deux clauses : \(\{\neg P,\ \neg Q\}\).
+c) De Morgan puis double négation : \(\neg P\vee Q\). Une seule clause.
+## exo2
+Mets en CNF et donne l'ensemble de clauses :
+a) \((P\wedge Q)\Rightarrow R\)
+b) \(P\Rightarrow(Q\wedge R)\)
+c) \((P\Rightarrow Q)\Rightarrow R\)
+## sol2
+a) \(\neg(P\wedge Q)\vee R\leadsto\neg P\vee\neg Q\vee R\). Ensemble : \(\{\neg P\vee\neg Q\vee R\}\).
+b) \(\neg P\vee(Q\wedge R)\leadsto(\neg P\vee Q)\wedge(\neg P\vee R)\). Ensemble : \(\{\neg P\vee Q,\ \neg P\vee R\}\).
+c) \(\neg(\neg P\vee Q)\vee R\leadsto(P\wedge\neg Q)\vee R\leadsto(P\vee R)\wedge(\neg Q\vee R)\). Ensemble : \(\{P\vee R,\ \neg Q\vee R\}\).
+Vérification de c) : la formule n'est fausse que si R est fausse et \(P\Rightarrow Q\) vraie. Avec R fausse, la CNF demande P vraie et Q fausse, c'est-à-dire \(P\Rightarrow Q\) fausse : les deux formules ont bien la même table.
+## exo3
+Mets en CNF \((P\Leftrightarrow Q)\Rightarrow R\). Vérifie ensuite ta réponse sur les lignes (P, Q, R) = (V, V, F) et (V, F, F).
+## sol3
+1. \(\neg(P\Leftrightarrow Q)\vee R\), et \(\neg(P\Leftrightarrow Q)\approx(P\wedge\neg Q)\vee(\neg P\wedge Q)\).
+2. On distribue \((P\wedge\neg Q)\vee(\neg P\wedge Q)\) : \((P\vee\neg P)\wedge(P\vee Q)\wedge(\neg Q\vee\neg P)\wedge(\neg Q\vee Q)\). Les clauses \(P\vee\neg P\) et \(\neg Q\vee Q\) sont toujours vraies : on les supprime. Il reste \((P\vee Q)\wedge(\neg P\vee\neg Q)\).
+3. On ajoute R à chaque clause : \((P\vee Q\vee R)\wedge(\neg P\vee\neg Q\vee R)\). Ensemble : \(\{P\vee Q\vee R,\ \neg P\vee\neg Q\vee R\}\).
+Vérification :
+- (V, V, F) : la formule de départ vaut V \(\Rightarrow\) F = F. La CNF : \(P\vee Q\vee R\) = V, mais \(\neg P\vee\neg Q\vee R\) = F, donc F. Accord.
+- (V, F, F) : \(P\Leftrightarrow Q\) = F, donc la formule vaut V. La CNF : les deux clauses valent V (la seconde grâce à \(\neg Q\)), donc V. Accord.
+## cartes
+Qu'est-ce qu'une clause ? :: Une disjonction de littéraux, c'est-à-dire de variables éventuellement niées.
+Qu'est-ce qu'une formule en CNF ? :: Une conjonction de clauses, vue comme un ensemble de clauses.
+Quelles sont les étapes de la mise en CNF ? :: Supprimer \(\Rightarrow\) et \(\Leftrightarrow\) ; pousser les \(\neg\) jusqu'aux variables ; distribuer \(\vee\) sur \(\wedge\) ; écrire l'ensemble des clauses.
+CNF de \((P\vee Q)\Rightarrow R\) ? :: \((\neg P\vee R)\wedge(\neg Q\vee R)\).
+Qu'est-ce que la clause vide □ ? :: La clause sans littéral : elle est fausse dans toute interprétation.
+## pieges
+- Distribuer \(\wedge\) sur \(\vee\) : on obtient alors une forme disjonctive, pas une CNF.
+- Distribuer avant d'avoir poussé les négations jusqu'aux variables.
+- Écrire \(\neg(P\vee Q)\approx\neg P\vee\neg Q\) : c'est \(\neg P\wedge\neg Q\).
+- Laisser un \(\Rightarrow\) dans une clause : une clause ne contient que \(\vee\) et \(\neg\).
+@Q
+? Quelle est la CNF de \(P\Rightarrow Q\) ?
++ \(\neg P\vee Q\)
+- \(P\vee\neg Q\)
+- \(\neg P\wedge Q\)
+- \(P\wedge\neg Q\)
+= On supprime l'implication : \(A\Rightarrow B\leadsto\neg A\vee B\). C'est déjà une clause.
+@Q
+? Laquelle est une clause ?
++ \(\neg A\vee B\vee\neg C\)
+- \(A\wedge B\)
+- \(A\Rightarrow B\)
+- \(\neg(A\vee B)\)
+= Une clause est une disjonction de littéraux : seulement des \(\vee\), et des \(\neg\) placés directement sur les variables.
+@Q
+? Quelle est la CNF de \((A\wedge B)\vee C\) ?
++ \((A\vee C)\wedge(B\vee C)\)
+- \((A\wedge C)\vee(B\wedge C)\)
+- \(A\wedge B\wedge C\)
+- \((A\vee B)\wedge C\)
+= On distribue le « ou » sur le « et ».
+@Q
+? Quel est l'ensemble de clauses de \((P\vee Q)\Rightarrow R\) ?
++ \(\{\neg P\vee R,\ \neg Q\vee R\}\)
+- \(\{\neg P\vee\neg Q\vee R\}\)
+- \(\{P\vee R,\ Q\vee R\}\)
+- \(\{\neg P\wedge\neg Q,\ R\}\)
+= \(\neg(P\vee Q)\vee R\leadsto(\neg P\wedge\neg Q)\vee R\leadsto(\neg P\vee R)\wedge(\neg Q\vee R)\).
+@Q
+? La clause vide □ est…
++ insatisfaisable : fausse dans toute interprétation
+- toujours vraie
+- vraie quand toutes les variables sont vraies
+- la clause \(P\vee\neg P\)
+= Elle n'a aucun littéral qui pourrait la rendre vraie. \(P\vee\neg P\), au contraire, est toujours vraie.
+
+@N Résolvante et démonstration par résolution
+## simple
+Si une clause contient P et qu'une autre contient \(\neg P\), on peut les combiner : on supprime P et \(\neg P\), et on garde tout le reste. Le résultat s'appelle la résolvante, et c'est une conséquence des deux clauses. Pour démontrer C à partir d'un ensemble de clauses, on ajoute la négation de C, puis on calcule des résolvantes jusqu'à obtenir la clause vide □. Cette contradiction prouve C : c'est un raisonnement par l'absurde automatique.
+## rigueur
+**Section I.2 (paire résoluble).** Deux clauses \(C_1\) et \(C_2\) forment une paire résoluble s'il existe un et un seul littéral t tel que \(t\in C_1\) et \(\neg t\in C_2\). Leur résolvante \(\mathrm{res}(C_1,C_2)\) est la réunion des littéraux de \(C_1\) et de \(C_2\), privée de t et de \(\neg t\).
+
+**Propriété 14.1 (déduction par résolution).** Soit \(\Gamma\) un ensemble de clauses et C une clause.
+- \(\Gamma\) est contradictoire si et seulement si la clause vide appartient à la résolution de \(\Gamma\).
+- \(\Gamma\vdash C\) si et seulement si \(\Gamma\cup\mathrm{CNF}(\neg C)\) est contradictoire.
+
+**Pourquoi la résolvante est correcte.** Supposons \(t\vee A\) et \(\neg t\vee B\) vraies. Si t est vraie, \(\neg t\) est fausse, donc B est vraie. Si t est fausse, A est vraie. Dans les deux cas, \(A\vee B\) est vraie.
+
+**Sens de la preuve.** Le système PR du module 2 raisonne en arrière avec le modus ponens. La résolution travaille en avant : elle produit de nouvelles clauses jusqu'à saturation.
+
+**Rédaction.** Numéroter les clauses \(C_1, C_2,\dots\) ; ajouter les clauses de \(\neg C\) ; écrire chaque étape sous la forme « \(C_5=\mathrm{res}(C_1,C_2)=\dots\) » ; finir sur □.
+## ex1
+**Exercice corrigé 14.2 du cours.** \(C_1=P\vee\neg Q\vee\neg R\), \(C_2=\neg P\vee S\), \(C_3=\neg Q\), \(C_4=P\vee\neg S\). Quelles paires sont résolubles ?
+1. \((C_1,C_2)\) : P et \(\neg P\), une seule paire opposée. **Résoluble** : \(\mathrm{res}(C_1,C_2)=\neg Q\vee\neg R\vee S\).
+2. \((C_1,C_3)\) : \(\neg Q\) apparaît avec le même signe dans les deux. Pas de paire opposée.
+3. \((C_1,C_4)\) : P apparaît avec le même signe. Pas de paire opposée.
+4. \((C_2,C_4)\) : deux paires opposées, P/\(\neg P\) et S/\(\neg S\). **Pas résoluble** d'après la définition (« un et un seul »).
+5. \((C_2,C_3)\) et \((C_3,C_4)\) : aucune paire opposée.
+Réponse du cours : la seule paire résoluble est \((C_1,C_2)\).
+## ex2
+**Exercice corrigé 14.4 du cours.** Montrer que \(\{C_1=a\vee b\vee c,\ C_2=\neg a\vee b\vee c,\ C_3=\neg b\vee c\}\vdash c\).
+1. On ajoute la négation du but : \(C_4=\neg c\).
+2. \(C_5=\mathrm{res}(C_1,C_2)=b\vee c\) (paire a / \(\neg a\)).
+3. \(C_6=\mathrm{res}(C_3,C_5)=c\) (paire b / \(\neg b\)).
+4. \(C_7=\mathrm{res}(C_4,C_6)=\) □ (paire c / \(\neg c\)).
+On obtient la clause vide : c est démontrée. Le cours écrit « \(C_7=\mathrm{Res}(C_3,C_5)\) » à la dernière ligne : c'est une faute de frappe, il s'agit de \(C_4\) et \(C_6\).
+## exo1
+Les paires suivantes sont-elles résolubles ? Si oui, donne la résolvante.
+a) \(P\vee Q\) et \(\neg P\vee R\)
+b) \(\neg P\) et \(P\vee Q\)
+c) \(P\vee Q\) et \(P\vee\neg R\)
+d) \(P\) et \(\neg P\)
+## sol1
+a) Oui : \(Q\vee R\).
+b) Oui : Q.
+c) Non : aucune paire opposée (P a le même signe dans les deux, et R n'apparaît que dans une clause).
+d) Oui : □, la clause vide.
+## exo2
+Exercice 14.5 du cours, question 2 : démontre par résolution que \(\{A\vee B\vee\neg D,\ \neg A\vee C\vee\neg D,\ \neg B,\ D\}\vdash C\).
+## sol2
+Corrigé proposé (le cours n'en donne pas). On note \(C_1=A\vee B\vee\neg D\), \(C_2=\neg A\vee C\vee\neg D\), \(C_3=\neg B\), \(C_4=D\), et on ajoute \(C_5=\neg C\).
+1. \(C_6=\mathrm{res}(C_1,C_3)=A\vee\neg D\).
+2. \(C_7=\mathrm{res}(C_6,C_4)=A\).
+3. \(C_8=\mathrm{res}(C_2,C_7)=C\vee\neg D\).
+4. \(C_9=\mathrm{res}(C_8,C_4)=C\).
+5. \(C_{10}=\mathrm{res}(C_9,C_5)=\) □.
+Contrôle par le sens : D est vraie, donc \(C_1\) donne \(A\vee B\) ; comme B est fausse, A est vraie ; alors \(C_2\) donne C.
+## exo3
+Exercice 14.6 du cours, question 1 (les Purs et les Pires). Sur l'île, les Purs disent toujours la vérité et les Pires mentent toujours. On demande à Arthur : « Bernard et Charles sont-ils tous les deux des Purs ? ». Il répond « Oui ». On lui demande : « Bernard est-il un Pur ? ». Il répond « Non ». Avec la méthode de résolution, trouve le groupe de chacun.
+## sol3
+Corrigé proposé (le cours n'en donne pas). On note A, B, C : « Arthur (Bernard, Charles) est un Pur ».
+1. Ce que dit un habitant est vrai si et seulement s'il est un Pur : \(A\Leftrightarrow(B\wedge C)\) et \(A\Leftrightarrow\neg B\).
+2. Clauses de \(A\Leftrightarrow(B\wedge C)\) : \(C_1=\neg A\vee B\), \(C_2=\neg A\vee C\), \(C_3=A\vee\neg B\vee\neg C\). Clauses de \(A\Leftrightarrow\neg B\) : \(C_4=\neg A\vee\neg B\), \(C_5=A\vee B\).
+3. **Arthur est un Pire** (on prouve \(\neg A\)) : on ajoute \(C_6=A\). \(\mathrm{res}(C_1,C_6)=B\) ; \(\mathrm{res}(C_4,C_6)=\neg B\) ; \(\mathrm{res}(B,\neg B)=\) □.
+4. **Bernard est un Pur** (on prouve B) : on repart de \(C_1\) à \(C_5\) et on ajoute \(\neg B\). \(\mathrm{res}(C_5,\neg B)=A\) ; \(\mathrm{res}(C_1,A)=B\) ; \(\mathrm{res}(B,\neg B)=\) □.
+5. **Charles est un Pire** (on prouve \(\neg C\)) : on ajoute C. \(\mathrm{res}(C_3,C)=A\vee\neg B\) ; \(\mathrm{res}(A\vee\neg B,C_4)=\neg B\) ; \(\mathrm{res}(\neg B,C_5)=A\) ; \(\mathrm{res}(A,C_1)=B\) ; \(\mathrm{res}(B,\neg B)=\) □.
+Vérification : Arthur ment deux fois. « Bernard et Charles sont Purs » est faux (Charles est un Pire), et « Bernard n'est pas Pur » est faux. Cohérent.
+## cartes
+Quand deux clauses forment-elles une paire résoluble ? :: Quand il existe un et un seul littéral t avec t dans l'une et \(\neg t\) dans l'autre.
+Que vaut \(\mathrm{res}(P\vee Q,\ \neg P\vee R)\) ? :: \(Q\vee R\).
+Comment prouve-t-on \(\Gamma\vdash C\) par résolution ? :: On ajoute les clauses de \(\neg C\) à \(\Gamma\), puis on dérive la clause vide □.
+Que prouve l'obtention de □ ? :: Que l'ensemble de clauses est contradictoire.
+Pourquoi la résolvante de \(t\vee A\) et \(\neg t\vee B\) est-elle correcte ? :: Si t est vraie, B l'est ; si t est fausse, A l'est. Dans les deux cas, \(A\vee B\) est vraie.
+## pieges
+- Ajouter C au lieu de \(\neg C\) : on ajoute toujours la négation de ce qu'on veut prouver.
+- Supprimer deux paires opposées d'un coup : \(P\vee Q\) et \(\neg P\vee\neg Q\) ne forment pas une paire résoluble.
+- Oublier de mettre \(\neg C\) en CNF quand C n'est pas un simple littéral.
+- Conclure « pas démontrable » trop tôt : il faut avoir essayé toutes les résolvantes possibles.
+@Q
+? Que vaut \(\mathrm{res}(A\vee\neg B,\ B\vee C)\) ?
++ \(A\vee C\)
+- \(A\vee\neg B\vee C\)
+- \(\neg B\vee C\)
+- □
+= On supprime la paire \(\neg B\) / B et on réunit le reste.
+@Q
+? Que vaut \(\mathrm{res}(P,\ \neg P)\) ?
++ la clause vide □
+- \(P\vee\neg P\)
+- P
+- la paire n'est pas résoluble
+= Une fois P et \(\neg P\) supprimés, il ne reste aucun littéral.
+@Q
+? Pour prouver \(\Gamma\vdash Q\) par résolution, on…
++ ajoute \(\neg Q\) à \(\Gamma\) et on cherche □
+- ajoute Q à \(\Gamma\) et on cherche □
+- ajoute Q à \(\Gamma\) et on cherche \(\neg Q\)
+- cherche Q directement avec le modus ponens
+= Propriété 14.1 : \(\Gamma\vdash Q\) ssi \(\Gamma\cup\mathrm{CNF}(\neg Q)\) est contradictoire.
+@Q
+? D'après la définition du cours, \(P\vee Q\) et \(\neg P\vee\neg Q\) forment-elles une paire résoluble ?
++ Non : elles ont deux paires opposées
+- Oui, et la résolvante est □
+- Oui, et la résolvante est \(Q\vee\neg Q\)
+- Non : elles n'ont aucune paire opposée
+= La définition exige un et un seul littéral opposé. Ici, P/\(\neg P\) et Q/\(\neg Q\) le sont tous les deux.
+@Q
+? Dans l'exercice 14.4, on veut prouver c. Quelle clause ajoute-t-on ?
++ \(\neg c\)
+- c
+- \(a\vee b\)
+- □
+= On ajoute la négation du but, puis on dérive la clause vide.
+
+@N Prénexe, Skolem et unification
+## simple
+Avec des quantificateurs, trois étapes s'ajoutent avant la résolution. D'abord, on fait remonter tous les quantificateurs devant la formule : c'est la forme prénexe. Ensuite, on supprime les \(\exists\) en les remplaçant par des constantes ou des fonctions nouvelles (la skolémisation), puis on efface les \(\forall\). Enfin, pour combiner \(P(x)\) et \(\neg P(a)\), on cherche une substitution qui rend les deux atomes identiques, ici remplacer x par a : c'est l'unification.
+## rigueur
+**Définition 14.2 (forme prénexe).** G est en forme prénexe si tous ses quantificateurs sont en tête : \(Q_1x_1\,.\,Q_2x_2\dots Q_nx_n\,.\,B\), où B est sans quantificateur. Méthode :
+1. Réduire les connecteurs (\(\Rightarrow\) et \(\Leftrightarrow\)).
+2. Renommer les variables liées pour que chacune ne soit liée qu'une fois et qu'aucune n'ait aussi une occurrence libre : \(\forall x\,.\,A(x)\approx\forall y\,.\,A(y)\).
+3. Faire remonter les quantificateurs : \(\neg\neg A\leadsto A\), \(\neg\forall x\,.\,A\leadsto\exists x\,.\,\neg A\), \(\neg\exists x\,.\,A\leadsto\forall x\,.\,\neg A\), et, si x n'est pas libre dans C :
+- \(C\wedge\forall x\,.\,A\leadsto\forall x\,.\,(C\wedge A)\)
+- \(C\vee\forall x\,.\,A\leadsto\forall x\,.\,(C\vee A)\)
+- \(C\wedge\exists x\,.\,A\leadsto\exists x\,.\,(C\wedge A)\)
+- \(C\vee\exists x\,.\,A\leadsto\exists x\,.\,(C\vee A)\)
+
+**Définition 14.3 (forme de Skolem).** Forme prénexe qui ne contient que des \(\forall\).
+- Si \(\exists x_j\) suit les quantificateurs universels \(\forall x_{j_1}\dots\forall x_{j_n}\), on supprime \(\exists x_j\) et on remplace \(x_j\) par \(f(x_{j_1},\dots,x_{j_n})\), où f est un symbole nouveau.
+- Si \(\exists x_j\) n'est précédé d'aucun \(\forall\), on remplace \(x_j\) par une constante nouvelle.
+- Théorème de Skolem (14.2) : un ensemble de formules peut être rendu vrai si et seulement si ses formes de Skolem le peuvent. Attention : la forme de Skolem n'est pas équivalente à la formule.
+
+**Définition 14.4 (forme clausale).** On efface les \(\forall\), puis on met le reste en CNF. Les littéraux sont des atomes ou des négations d'atomes.
+
+**Unification (section III.1).** Une substitution \(\sigma\) unifie \(P(t_1,\dots,t_n)\) et \(P(t'_1,\dots,t'_n)\) si \(\sigma(t_i)=\sigma(t'_i)\) pour tout i. On prend l'unificateur le plus général. La résolvante s'obtient en réunissant les deux clauses, en appliquant \(\sigma\) et en supprimant la paire opposée. On ne note que les substitutions qui changent une variable.
+## ex1
+**Prénexe et Skolem.**
+1. D'après l'exercice 14.7 : \((\exists x\,.\,p(x))\Rightarrow(\forall x\,.\,p(x))\).
+- On supprime \(\Rightarrow\) : \(\neg(\exists x\,.\,p(x))\vee(\forall x\,.\,p(x))\).
+- On fait entrer la négation : \((\forall x\,.\,\neg p(x))\vee(\forall x\,.\,p(x))\).
+- On renomme : \((\forall x\,.\,\neg p(x))\vee(\forall y\,.\,p(y))\).
+- On remonte : \(\forall x\,.\,\forall y\,.\,(\neg p(x)\vee p(y))\). Il n'y a pas de \(\exists\) : c'est déjà une forme de Skolem. Clause : \(\neg p(x)\vee p(y)\).
+2. Skolémisations :
+- \(\forall x\,.\,\exists y\,.\,R(x,y)\leadsto\forall x\,.\,R(x,f(x))\) : y dépend de x.
+- \(\exists x\,.\,\forall y\,.\,R(x,y)\leadsto\forall y\,.\,R(a,y)\) : aucun \(\forall\) avant \(\exists x\), donc une constante.
+- \(\forall x\,.\,\exists y\,.\,\forall z\,.\,\exists t\,.\,P(x,y,z,t)\) devient \(\forall x\,.\,\forall z\,.\,P(x,f(x),z,g(x,z))\) : y dépend de x, et t dépend de x et de z.
+## ex2
+**Exemples 14.12 et 14.14 du cours.**
+1. \(C_1=P(x)\vee Q(g(x))\) et \(C_2=\neg P(f(y))\). Avec \(\sigma=(f(y)/x)\), \(P(x)\) devient \(P(f(y))\) : la paire est résoluble, et \(\mathrm{res}(C_1,C_2)=Q(g(f(y)))\).
+2. Montrons que \(\{C_1=P(a,X)\vee Q(Y,X),\ C_2=\neg Q(Z,T)\vee R(a,Z),\ C_3=\neg P(a,b),\ C_4=\neg R(U,V)\}\) est contradictoire.
+- \(C_1\) et \(C_3\), avec \((b/X)\) : \(C_5=Q(W,b)\). Les variables de chaque clause sont indépendantes, on peut donc renommer Y en W.
+- \(C_2\) et \(C_4\), avec \((a/U,\ Z/V)\) : \(C_6=\neg Q(Z,T)\).
+- \(C_5\) et \(C_6\), avec \((W/Z,\ b/T)\) : \(C_7=\) □.
+## exo1
+Les formules sont déjà prénexes. Mets-les sous forme de Skolem.
+a) \(\exists x\,.\,P(x)\)
+b) \(\forall x\,.\,\exists y\,.\,x<y\)
+c) \(\exists x\,.\,\forall y\,.\,R(x,y)\)
+d) \(\forall x\,.\,\forall y\,.\,\exists z\,.\,x+y=z\)
+## sol1
+a) \(P(a)\), avec a une constante nouvelle.
+b) \(\forall x\,.\,x<f(x)\) : y dépend de x.
+c) \(\forall y\,.\,R(a,y)\) : aucun \(\forall\) ne précède \(\exists x\).
+d) \(\forall x\,.\,\forall y\,.\,x+y=g(x,y)\) : z dépend de x et de y.
+## exo2
+Unifie, si c'est possible, et donne l'unificateur le plus général.
+a) \(P(x,a)\) et \(P(b,y)\)
+b) \(Q(f(x))\) et \(Q(f(g(a)))\)
+c) \(R(x,x)\) et \(R(a,b)\), où a et b sont deux constantes différentes
+d) \(S(x,f(y))\) et \(S(g(z),f(a))\)
+## sol2
+a) \(\sigma=(b/x,\ a/y)\). Les deux atomes deviennent \(P(b,a)\).
+b) \(\sigma=(g(a)/x)\). Les deux deviennent \(Q(f(g(a)))\).
+c) **Impossible** : x devrait valoir à la fois a et b.
+d) \(\sigma=(g(z)/x,\ a/y)\). Les deux deviennent \(S(g(z),f(a))\).
+## exo3
+Exercice 14.18 du cours. On sait que :
+- un oncle est soit le frère de la mère, soit le frère du père ;
+- Fred est l'oncle de Jack ;
+- Bob est le père de Jack ;
+- Carol est la mère de Jack ;
+- Bob n'a pas de frère.
+Trouve par la méthode de résolution le nom du frère de Carol.
+## sol3
+Formalisation proposée (le cours ne donne pas de corrigé). Prédicats : \(\mathrm{oncle}(x,y)\), \(\mathrm{pere}(p,y)\), \(\mathrm{mere}(m,y)\), \(\mathrm{frere}(x,z)\) (« x est le frère de z »).
+1. Première phrase : \(\forall x,y,m,p\,.\,((\mathrm{oncle}(x,y)\wedge\mathrm{mere}(m,y)\wedge\mathrm{pere}(p,y))\Rightarrow(\mathrm{frere}(x,m)\vee\mathrm{frere}(x,p)))\).
+2. Clauses :
+- \(C_1=\neg\mathrm{oncle}(x,y)\vee\neg\mathrm{mere}(m,y)\vee\neg\mathrm{pere}(p,y)\vee\mathrm{frere}(x,m)\vee\mathrm{frere}(x,p)\)
+- \(C_2=\mathrm{oncle}(\mathrm{Fred},\mathrm{Jack})\), \(C_3=\mathrm{pere}(\mathrm{Bob},\mathrm{Jack})\), \(C_4=\mathrm{mere}(\mathrm{Carol},\mathrm{Jack})\)
+- \(C_5=\neg\mathrm{frere}(w,\mathrm{Bob})\) (« personne n'est le frère de Bob »)
+- But : « quelqu'un est le frère de Carol ». On ajoute sa négation \(C_6=\neg\mathrm{frere}(v,\mathrm{Carol})\).
+3. Résolution :
+- \(C_7=\mathrm{res}(C_1,C_2)\), avec \((\mathrm{Fred}/x,\ \mathrm{Jack}/y)\) : \(\neg\mathrm{mere}(m,\mathrm{Jack})\vee\neg\mathrm{pere}(p,\mathrm{Jack})\vee\mathrm{frere}(\mathrm{Fred},m)\vee\mathrm{frere}(\mathrm{Fred},p)\).
+- \(C_8=\mathrm{res}(C_7,C_4)\), avec \((\mathrm{Carol}/m)\) : \(\neg\mathrm{pere}(p,\mathrm{Jack})\vee\mathrm{frere}(\mathrm{Fred},\mathrm{Carol})\vee\mathrm{frere}(\mathrm{Fred},p)\).
+- \(C_9=\mathrm{res}(C_8,C_3)\), avec \((\mathrm{Bob}/p)\) : \(\mathrm{frere}(\mathrm{Fred},\mathrm{Carol})\vee\mathrm{frere}(\mathrm{Fred},\mathrm{Bob})\).
+- \(C_{10}=\mathrm{res}(C_9,C_5)\), avec \((\mathrm{Fred}/w)\) : \(\mathrm{frere}(\mathrm{Fred},\mathrm{Carol})\).
+- \(C_{11}=\mathrm{res}(C_{10},C_6)\), avec \((\mathrm{Fred}/v)\) : □.
+4. La substitution de la dernière étape donne la réponse : \(v=\mathrm{Fred}\). **Fred est le frère de Carol.** C'est ainsi que Prolog trouve ses réponses.
+## cartes
+Qu'est-ce qu'une formule prénexe ? :: Une formule dont tous les quantificateurs sont en tête : \(Q_1x_1\dots Q_nx_n\,.\,B\), avec B sans quantificateur.
+Skolémiser \(\forall x\,.\,\exists y\,.\,R(x,y)\) ? :: \(\forall x\,.\,R(x,f(x))\), avec f un symbole de fonction nouveau.
+Skolémiser \(\exists x\,.\,\forall y\,.\,R(x,y)\) ? :: \(\forall y\,.\,R(a,y)\), avec a une constante nouvelle.
+Qu'est-ce qu'un unificateur de deux atomes ? :: Une substitution qui les rend identiques ; on choisit la plus générale.
+Résolvante de \(P(x)\vee Q(g(x))\) et \(\neg P(f(y))\) ? :: \(Q(g(f(y)))\), avec \(\sigma=(f(y)/x)\) (exemple 14.12).
+## pieges
+- Remplacer par une constante un \(\exists\) placé après un \(\forall\) : il faut une fonction des variables universelles qui le précèdent.
+- Réutiliser un symbole de fonction ou de constante déjà présent : il doit être nouveau.
+- Faire remonter les quantificateurs avant d'avoir renommé les variables liées.
+- Croire que la forme de Skolem est équivalente à la formule : elle peut seulement être rendue vraie dans les mêmes cas.
+- Unifier deux constantes différentes : a et b ne s'unifient jamais.
+@Q
+? Quelle est la forme de Skolem de \(\forall x\,.\,\exists y\,.\,P(x,y)\) ?
++ \(\forall x\,.\,P(x,f(x))\)
+- \(\forall x\,.\,P(x,a)\)
+- \(P(a,b)\)
+- \(\exists y\,.\,P(f(y),y)\)
+= y dépend de x : on le remplace par une fonction nouvelle de x.
+@Q
+? Quelle est la forme prénexe de \((\forall x\,.\,p(x))\vee(\forall y\,.\,q(y))\) ?
++ \(\forall x\,.\,\forall y\,.\,(p(x)\vee q(y))\)
+- \(\forall x\,.\,(p(x)\vee q(x))\)
+- \(\exists x\,.\,\forall y\,.\,(p(x)\vee q(y))\)
+- \(\exists x\,.\,\exists y\,.\,(p(x)\vee q(y))\)
+= On remonte \(\forall x\) puis \(\forall y\) : les variables sont distinctes, aucune n'est libre dans l'autre bloc. La 2e ferait distribuer \(\forall\) sur \(\vee\), ce qui est interdit.
+@Q
+? Quel est l'unificateur le plus général de \(P(x,f(y))\) et \(P(a,f(b))\) ?
++ \((a/x,\ b/y)\)
+- \((x/a,\ y/b)\)
+- \((a/x)\) seulement
+- il n'existe pas
+= La notation (t/x) remplace x par t. On remplace x par a et y par b.
+@Q
+? \(P(a,x)\) et \(P(b,y)\) sont-ils unifiables ?
++ Non : les constantes a et b sont différentes
+- Oui, avec \((a/b)\)
+- Oui, avec \((x/y)\)
+- Oui, avec \((b/a,\ y/x)\)
+= Une substitution ne remplace que des variables, jamais des constantes. a et b restent différents.
+@Q
+? Quelle est la forme de Skolem de \(\neg\forall x\,.\,p(x)\) ?
++ \(\neg p(a)\), avec a une constante nouvelle
+- \(\forall x\,.\,\neg p(x)\)
+- \(\neg p(f(x))\)
+- \(\exists x\,.\,\neg p(x)\)
+= La forme prénexe est \(\exists x\,.\,\neg p(x)\), qui contient encore un \(\exists\). Aucun \(\forall\) ne le précède : on le remplace par une constante.
+
+@X
+? f est d'arité 1, g d'arité 2, P est un prédicat d'arité 1 et a une constante. Lequel est un terme ?
++ \(g(f(a),x)\)
+- \(P(f(a))\)
+- \(f(a,x)\)
+- \(g(P(a),x)\)
+= g reçoit deux termes. P(f(a)) est un atome, f n'a qu'un argument, et un atome ne va jamais dans une fonction.
+@X
+? « Tous les étudiants inscrits passent l'examen » (\(i(x)\), \(e(x)\)) se traduit par…
++ \(\forall x\,.\,(i(x)\Rightarrow e(x))\)
+- \(\forall x\,.\,(i(x)\wedge e(x))\)
+- \(\exists x\,.\,(i(x)\wedge e(x))\)
+- \(\exists x\,.\,(i(x)\Rightarrow e(x))\)
+= Schéma « tous les A sont B » : \(\forall\) avec \(\Rightarrow\).
+@X
+? « Aucun nombre premier n'est un carré » (\(\mathrm{pr}(x)\), \(\mathrm{ca}(x)\)) se traduit par…
++ \(\forall x\,.\,(\mathrm{pr}(x)\Rightarrow\neg\mathrm{ca}(x))\)
+- \(\neg\forall x\,.\,(\mathrm{pr}(x)\Rightarrow\mathrm{ca}(x))\)
+- \(\forall x\,.\,(\neg\mathrm{pr}(x)\Rightarrow\mathrm{ca}(x))\)
+- \(\exists x\,.\,(\mathrm{pr}(x)\wedge\neg\mathrm{ca}(x))\)
+= « Aucun A n'est B » : tout A est non B. La 2e et la 4e disent seulement « au moins un premier n'est pas un carré ».
+@X
+? \(U=\{1,2,3,4\}\). Laquelle de ces formules est vraie ?
++ \(\exists x\,.\,(x>3\wedge\mathrm{pair}(x))\)
+- \(\forall x\,.\,\mathrm{pair}(x)\)
+- \(\exists x\,.\,x>4\)
+- \(\forall x\,.\,x<4\)
+= Le témoin x = 4 convient. 1 n'est pas pair, aucun élément ne dépasse 4, et 4 n'est pas < 4.
+@X
+? Quelles sont les variables libres de \(\forall x\,.\,(P(x)\Rightarrow\exists y\,.\,R(x,y,z))\) ?
++ z seulement
+- x et z
+- y et z
+- aucune
+= x est lié par \(\forall x\), y par \(\exists y\). Aucun quantificateur ne porte sur z.
+@X
+? Avec la convention du cours (quantificateur prioritaire), comment se lit \(\exists x\,.\,P(x)\Rightarrow Q(x)\) ?
++ \((\exists x\,.\,P(x))\Rightarrow Q(x)\)
+- \(\exists x\,.\,(P(x)\Rightarrow Q(x))\)
+- \((\exists x\,.\,P(x))\Rightarrow(\exists x\,.\,Q(x))\)
+- Ce n'est pas une formule
+= La portée de \(\exists x\) se limite à P(x) ; le x de Q(x) est libre. D'où l'intérêt d'écrire toujours les parenthèses.
+@X
+? Dans \(\mathbb N\), laquelle de ces formules est fausse ?
++ \(\exists y\,.\,\forall x\,.\,x\le y\)
+- \(\forall x\,.\,\exists y\,.\,x\le y\)
+- \(\exists x\,.\,\forall y\,.\,x\le y\)
+- \(\forall x\,.\,\exists y\,.\,y\le x\)
+= \(\mathbb N\) n'a pas de plus grand élément. Les autres sont vraies : y = x pour la 2e et la 4e, x = 0 pour la 3e.
+@X
+? « Toute personne est aimée par quelqu'un » se traduit par…
++ \(\forall y\,.\,\exists x\,.\,\mathrm{aime}(x,y)\)
+- \(\exists x\,.\,\forall y\,.\,\mathrm{aime}(x,y)\)
+- \(\forall x\,.\,\exists y\,.\,\mathrm{aime}(x,y)\)
+- \(\exists y\,.\,\forall x\,.\,\mathrm{aime}(x,y)\)
+= Pour chaque personne aimée y, il existe un x qui l'aime. La 3e dit « toute personne aime quelqu'un ».
+@X
+? Quelle est la négation de \(\forall x\,.\,\exists y\,.\,x+y=0\) ?
++ \(\exists x\,.\,\forall y\,.\,x+y\neq 0\)
+- \(\forall x\,.\,\exists y\,.\,x+y\neq 0\)
+- \(\exists x\,.\,\exists y\,.\,x+y\neq 0\)
+- \(\forall x\,.\,\forall y\,.\,x+y\neq 0\)
+= Chaque quantificateur change de sorte, dans le même ordre, et l'égalité devient \(\neq\).
+@X
+? Quelle est la négation de « Il existe un étudiant qui a réussi toutes les matières » ?
++ Tout étudiant a échoué dans au moins une matière
+- Aucun étudiant n'a réussi aucune matière
+- Il existe un étudiant qui a échoué dans toutes les matières
+- Tout étudiant a échoué dans toutes les matières
+= \(\neg\exists x\,.\,\forall y\,.\,r(x,y)\approx\forall x\,.\,\exists y\,.\,\neg r(x,y)\).
+@X
+? Quelle est la négation de \(\exists x\,.\,(A(x)\wedge\neg B(x))\) ?
++ \(\forall x\,.\,(A(x)\Rightarrow B(x))\)
+- \(\forall x\,.\,(\neg A(x)\wedge B(x))\)
+- \(\exists x\,.\,(\neg A(x)\vee B(x))\)
+- \(\forall x\,.\,(A(x)\wedge B(x))\)
+= \(\forall x\,.\,(\neg A(x)\vee B(x))\), c'est-à-dire \(\forall x\,.\,(A(x)\Rightarrow B(x))\).
+@X
+? Laquelle n'est PAS une équivalence valable ?
++ \(\exists x\,.\,(p(x)\wedge q(x))\approx(\exists x\,.\,p(x))\wedge(\exists x\,.\,q(x))\)
+- \(\forall x\,.\,(p(x)\wedge q(x))\approx(\forall x\,.\,p(x))\wedge(\forall x\,.\,q(x))\)
+- \(\exists x\,.\,(p(x)\vee q(x))\approx(\exists x\,.\,p(x))\vee(\exists x\,.\,q(x))\)
+- \(\neg\exists x\,.\,p(x)\approx\forall x\,.\,\neg p(x)\)
+= \(\exists\) ne se distribue pas sur \(\wedge\) : dans \(\mathbb N\), il existe un pair et un impair, mais aucun nombre n'est les deux.
+@X
+? Quel cas montre que \(\forall x\,.\,(p(x)\vee q(x))\) n'est pas équivalente à \((\forall x\,.\,p(x))\vee(\forall x\,.\,q(x))\) ?
++ \(U=\mathbb N\), \(p=\mathrm{pair}\), \(q=\mathrm{impair}\)
+- \(U=\mathbb N\), \(p=q=\mathrm{pair}\)
+- \(U=\{0\}\), \(p=\mathrm{pair}\), \(q=\mathrm{impair}\)
+- \(U=\mathbb N\), \(p(x)\) : \(x\ge 0\), \(q(x)\) : \(x<0\)
+= Dans le 1er cas, la première est vraie et la seconde fausse. Dans les trois autres, les deux formules ont la même valeur.
+@X
+? Laquelle est une tautologie ?
++ \((\exists x\,.\,\forall y\,.\,p(x,y))\Rightarrow(\forall y\,.\,\exists x\,.\,p(x,y))\)
+- \((\forall y\,.\,\exists x\,.\,p(x,y))\Rightarrow(\exists x\,.\,\forall y\,.\,p(x,y))\)
+- \((\exists x\,.\,p(x))\Rightarrow(\forall x\,.\,p(x))\)
+- \(\forall x\,.\,p(x)\)
+= Un x qui convient pour tous les y sert de témoin pour chaque y. La 2e est fausse dans \(\mathbb N\) avec \(p(x,y)\) : x > y.
+@X
+? Soit \(\varphi=\exists y\,.\,x<y\) et s la fonction successeur. Quelle est la substitution correcte \(\varphi(s(y)/x)\) ?
++ \(\exists z\,.\,s(y)<z\)
+- \(\exists y\,.\,s(y)<y\)
+- \(\exists y\,.\,x<s(y)\)
+- \(\exists z\,.\,x<s(z)\)
+= s(y) contient y, qui serait capturé par \(\exists y\). On renomme d'abord la variable liée en z, puis on remplace x.
+@X
+? Quelle est la CNF de \(\neg(P\Rightarrow Q)\) ?
++ \(P\wedge\neg Q\)
+- \(\neg P\vee Q\)
+- \(\neg P\wedge Q\)
+- \(P\vee\neg Q\)
+= \(\neg(\neg P\vee Q)\approx P\wedge\neg Q\) : deux clauses, P et \(\neg Q\).
+@X
+? Que vaut \(\mathrm{res}(\neg P\vee Q\vee R,\ P\vee\neg S)\) ?
++ \(Q\vee R\vee\neg S\)
+- \(Q\vee R\)
+- \(\neg P\vee\neg S\)
+- la paire n'est pas résoluble
+= Une seule paire opposée, P / \(\neg P\) : on la supprime et on réunit le reste.
+@X
+? Pour démontrer \(\{P\Rightarrow Q,\ P\}\vdash Q\) par résolution, l'ensemble de clauses de départ est…
++ \(\{\neg P\vee Q,\ P,\ \neg Q\}\)
+- \(\{\neg P\vee Q,\ P,\ Q\}\)
+- \(\{P\Rightarrow Q,\ P,\ \neg Q\}\)
+- \(\{\neg P\vee Q,\ \neg P,\ \neg Q\}\)
+= On met les hypothèses en clauses et on ajoute la négation du but. Ensuite : \(\mathrm{res}(\neg P\vee Q,P)=Q\), puis \(\mathrm{res}(Q,\neg Q)=\) □.
+@X
+? Quelle est la forme de Skolem de \(\forall x\,.\,\forall y\,.\,\exists z\,.\,R(x,y,z)\) ?
++ \(\forall x\,.\,\forall y\,.\,R(x,y,f(x,y))\)
+- \(\forall x\,.\,\forall y\,.\,R(x,y,a)\)
+- \(\forall x\,.\,\forall y\,.\,R(x,y,f(x))\)
+- \(\exists z\,.\,R(a,b,z)\)
+= z vient après \(\forall x\) et \(\forall y\) : il dépend des deux, d'où une fonction nouvelle d'arité 2.
+@X
+? Quelle est la résolvante de \(C_1=P(x)\vee Q(x)\) et \(C_2=\neg P(a)\) ?
++ \(Q(a)\), avec \(\sigma=(a/x)\)
+- \(Q(x)\)
+- \(P(a)\vee Q(a)\)
+- la paire n'est pas résoluble, car \(x\neq a\)
+= L'unificateur \((a/x)\) rend P(x) et P(a) identiques ; on l'applique à toute la clause, puis on supprime la paire opposée.
 `
 });
 
